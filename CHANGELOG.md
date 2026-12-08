@@ -1,3 +1,8 @@
+# 0.4.2
+
+- [Fixed] Active-user detection no longer stops on client-hydrated `/join` pages that omit server-side `disabled` attributes: when `/join` HTML finds 0 disabled options and `/api/status` reports `users > 0`, detection now continues through Socket.IO `getJoinData` (with `session` cookie handshake), GM-synced `active-<worldId>.json`, and a single/full-world pigeonhole fallback (`totalUsers`).
+- [Fixed] `FilePicker.upload` call in `scripts/active-users.js` now passes `{}` as body and `{ notify: false }` as options (5th arg), and immediately reflects `userConnected` hook state.
+
 # 0.4.1
 
 - [Added] Active-user login lock: detects currently connected Foundry VTT users (via `/api/status`, `/join` HTML, Socket.IO `getJoinData`, and GM-synced `active-<worldId>.json` fallback), visually dims/badges online players (`ONLINE`), blocks duplicate login attempts before password/audio/join, and refreshes live every 5 seconds.

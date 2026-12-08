@@ -1,7 +1,7 @@
 {
   "id": "custom-login",
   "title": "Custom Login (Tarot)",
-  "version": "0.4.1",
+  "version": "0.4.2",
   
   "compatibility": {
     "minimum": "14",

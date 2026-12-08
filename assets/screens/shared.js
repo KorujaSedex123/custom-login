@@ -5,6 +5,7 @@ let _resolvedWorldId  = null;
 let _activeUserIds    = new Set();
 let _lastActiveFetchAt = 0;
 let _activeFetchPromise = null;
+let _welcomeMetaCache = null;
 const _activeListeners = new Set();
 let _socketIoLoadPromise = null;
 let _blockedToastTimer = null;
@@ -59,9 +60,15 @@ function _setsEqual(a, b) {
   return true;
 }
 
+function _getSessionCookie() {
+  const m = document.cookie.match(/(?:^|;\s*)session=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
 /**
- * Source A: Fetches /join HTML and parses select[name="userid" i] options.
- * Returns null if no user options were found (e.g. client-rendered /join or non-HTML).
+ * Source A: Fetches /join HTML (which also ensures a session cookie is issued)
+ * and parses active/disabled users from select[name="userid" i] options or
+ * [data-userid]/[data-user-id] elements.
  * @returns {Promise<Set<string>|null>}
  */
 async function _fetchActiveFromJoinHtml() {
@@ -76,12 +83,9 @@ async function _fetchActiveFromJoinHtml() {
     if (!res.ok) return null;
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const options = [...doc.querySelectorAll('select[name="userid" i] option')].filter(
-      opt => (opt.getAttribute('value') ?? opt.value ?? '').trim() !== ''
-    );
-    if (!options.length) return null;
-
     const active = new Set();
+
+    const options = [...doc.querySelectorAll('select[name="userid" i] option')];
     for (const opt of options) {
       const uid = (opt.getAttribute('value') ?? opt.value ?? '').trim();
       if (!uid) continue;
@@ -89,11 +93,26 @@ async function _fetchActiveFromJoinHtml() {
         opt.disabled ||
         opt.hasAttribute('disabled') ||
         opt.classList.contains('active') ||
-        opt.dataset.active === 'true'
+        opt.dataset.active === 'true' ||
+        opt.getAttribute('aria-disabled') === 'true'
       ) {
         active.add(uid);
       }
     }
+
+    const userEls = doc.querySelectorAll('[data-userid], [data-user-id]');
+    for (const el of userEls) {
+      const uid = (el.getAttribute('data-userid') || el.getAttribute('data-user-id') || '').trim();
+      if (!uid) continue;
+      if (
+        el.classList.contains('active') ||
+        el.hasAttribute('disabled') ||
+        el.getAttribute('aria-disabled') === 'true'
+      ) {
+        active.add(uid);
+      }
+    }
+
     return active;
   } catch {
     return null;
@@ -102,22 +121,29 @@ async function _fetchActiveFromJoinHtml() {
   }
 }
 
-function _ensureSocketIoLoaded() {
-  if (typeof window.io === 'function') return Promise.resolve(true);
-  if (_socketIoLoadPromise) return _socketIoLoadPromise;
-  _socketIoLoadPromise = new Promise((resolve) => {
+function _loadScript(src) {
+  return new Promise((resolve) => {
     const script = document.createElement('script');
-    script.src = '/socket.io/socket.io.js';
+    script.src = src;
     script.async = true;
     script.onload = () => resolve(typeof window.io === 'function');
     script.onerror = () => resolve(false);
     document.head.appendChild(script);
   });
+}
+
+function _ensureSocketIoLoaded() {
+  if (typeof window.io === 'function') return Promise.resolve(true);
+  if (_socketIoLoadPromise) return _socketIoLoadPromise;
+  _socketIoLoadPromise = (async () => {
+    if (await _loadScript('/socket.io/socket.io.js')) return true;
+    return await _loadScript('/scripts/socket.io.min.js');
+  })();
   return _socketIoLoadPromise;
 }
 
 /**
- * Source B: Fallback via Socket.IO getJoinData when /join HTML has no server-rendered options.
+ * Source B: Fallback via Socket.IO getJoinData using the session cookie.
  * @returns {Promise<Set<string>|null>}
  */
 async function _fetchActiveFromSocket() {
@@ -136,19 +162,33 @@ async function _fetchActiveFromSocket() {
     };
     const timer = setTimeout(() => finish(null), 2500);
     try {
-      socket = window.io({ path: '/socket.io', reconnection: false, timeout: 2500 });
+      const session = _getSessionCookie();
+      socket = window.io({
+        path: '/socket.io',
+        query: session ? { session } : undefined,
+        reconnection: false,
+        timeout: 2500
+      });
       socket.on('connect_error', () => finish(null));
       socket.on('connect', () => {
         try {
           socket.emit('getJoinData', (data) => {
-            const users = data?.users;
-            if (!Array.isArray(users)) { finish(null); return; }
             const active = new Set();
-            for (const u of users) {
-              const uid = u?._id || u?.id;
-              if (uid && u?.active === true) active.add(String(uid));
+            let parsedAny = false;
+            if (Array.isArray(data?.users)) {
+              parsedAny = true;
+              for (const u of data.users) {
+                const uid = u?._id || u?.id;
+                if (uid && u?.active === true) active.add(String(uid));
+              }
             }
-            finish(active);
+            if (Array.isArray(data?.activeUsers)) {
+              parsedAny = true;
+              for (const uid of data.activeUsers) {
+                if (uid) active.add(String(uid));
+              }
+            }
+            finish(parsedAny ? active : null);
           });
         } catch {
           finish(null);
@@ -192,9 +232,39 @@ async function _fetchActiveFromStorage() {
 }
 
 /**
+ * Pigeonhole fallback when /api/status reports users >= totalUsers in the world
+ * (e.g., 1-user Gamemaster-only world) and Sources A/B/C returned empty/null.
+ * @param {number} statusUsers
+ * @returns {Promise<Set<string>|null>}
+ */
+async function _fetchPigeonholeFallback(statusUsers) {
+  if (!(statusUsers > 0)) return null;
+  if (!_resolvedJsonPath) await fetchWorldStatus();
+  if (!_resolvedJsonPath) return null;
+
+  try {
+    if (!_welcomeMetaCache) {
+      const res = await fetch(_resolvedJsonPath, { cache: 'no-cache' });
+      if (!res.ok) return null;
+      _welcomeMetaCache = await res.json();
+    }
+    const raw = _welcomeMetaCache;
+    const entries = Array.isArray(raw) ? raw : (raw?.entries ?? []);
+    const totalUsers = typeof raw?.totalUsers === 'number' ? raw.totalUsers : null;
+    if (
+      (totalUsers !== null && totalUsers > 0 && statusUsers >= totalUsers) ||
+      (totalUsers === null && entries.length === 1 && statusUsers >= 1)
+    ) {
+      return new Set(entries.map(e => e.userId).filter(Boolean));
+    }
+  } catch {}
+  return null;
+}
+
+/**
  * Fetches the authoritative set of currently active/connected Foundry user IDs.
- * Uses /api/status short-circuit (users === 0), GET /join HTML, Socket.IO getJoinData,
- * and GM-synced active-<worldId>.json fallback.
+ * Short-circuits when /api/status reports users === 0; otherwise combines
+ * /join HTML, Socket.IO getJoinData, GM-synced storage JSON, and pigeonhole fallback.
  * @param {{ force?: boolean }} [options]
  * @returns {Promise<Set<string>>}
  */
@@ -213,18 +283,47 @@ async function fetchActiveUserIds({ force = false } = {}) {
         const changed = !_setsEqual(_activeUserIds, empty);
         _activeUserIds = empty;
         _lastActiveFetchAt = Date.now();
+        console.debug('custom-login | active-users check:', { source: 'status-zero', count: 0 });
         if (changed) _notifyActiveListeners(_activeUserIds);
         return _activeUserIds;
       }
 
+      let source = 'none';
       let active = await _fetchActiveFromJoinHtml();
-      if (active === null) active = await _fetchActiveFromSocket();
-      if (active === null) active = await _fetchActiveFromStorage();
-      if (active === null) active = new Set();
+      if (active && active.size > 0) {
+        source = 'join-html';
+      } else {
+        const [activeC, activeB] = await Promise.all([
+          _fetchActiveFromStorage(),
+          _fetchActiveFromSocket()
+        ]);
+        if (activeB && activeB.size > 0) {
+          active = activeB;
+          source = 'socket-getJoinData';
+        } else if (activeC && activeC.size > 0) {
+          active = activeC;
+          source = 'storage-json';
+        } else if (status && status.users > 0) {
+          const pigeon = await _fetchPigeonholeFallback(status.users);
+          if (pigeon && pigeon.size > 0) {
+            active = pigeon;
+            source = 'pigeonhole';
+          } else {
+            active = new Set();
+          }
+        } else {
+          active = new Set();
+        }
+      }
 
       const changed = !_setsEqual(_activeUserIds, active);
       _activeUserIds = active;
       _lastActiveFetchAt = Date.now();
+      console.debug('custom-login | active-users check:', {
+        source,
+        statusUsers: status?.users ?? null,
+        activeIds: [..._activeUserIds]
+      });
       if (changed) _notifyActiveListeners(_activeUserIds);
       return _activeUserIds;
     } finally {

@@ -107,6 +107,7 @@ export async function generateWelcomePage(entries) {
   const template = normalizeTemplate(appearance.template);
 
   const data = {
+    totalUsers: game.users.contents.length,
     entries: resolvedEntries,
     appearance: {
       // Self-contained layouts render their own animated backgrounds; clear any stored
