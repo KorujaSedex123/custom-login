@@ -1,3 +1,7 @@
+# 0.4.1
+
+- [Added] Active-user login lock: detects currently connected Foundry VTT users (via `/api/status`, `/join` HTML, Socket.IO `getJoinData`, and GM-synced `active-<worldId>.json` fallback), visually dims/badges online players (`ONLINE`), blocks duplicate login attempts before password/audio/join, and refreshes live every 5 seconds.
+
 # 0.4.0
 
 - [Added] **Tarot Spread** (`tarot-spread`) and **Tarot Altar** (`tarot-altar`) welcome layouts tailored for classic tarot character cards (`2:3` / `7:12`) with zero border cropping, 3D tilt, and minimalist gold/holographic foil finish.

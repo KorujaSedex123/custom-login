@@ -123,6 +123,13 @@
     }
     body.layout-sidebar .cl-user-btn:last-child { margin-bottom: 0; }
     body.layout-sidebar .cl-user-btn:hover { border-color: #38bdf8; background: rgba(255,255,255,0.08); }
+    body.layout-sidebar #cl-user-list .cl-user-btn.cl-user-occupied:hover {
+      opacity: 0.55 !important; filter: grayscale(0.75) brightness(0.55) !important;
+      transform: none !important; border-color: rgba(255,255,255,0.09);
+    }
+    body.layout-sidebar .cl-user-btn .cl-occupied-badge {
+      position: static; transform: none; margin-left: 0.25rem;
+    }
 
     body.layout-sidebar .cl-avatar {
       flex-shrink: 0; width: 40px; height: 40px;
@@ -305,6 +312,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cl-user-btn';
+      btn.dataset.clUid = entry.userId;
 
       const avatar = buildAvatar(entry);
       const name   = document.createElement('span');
@@ -339,6 +347,7 @@
       });
       
       btn.addEventListener('click', () => {
+        if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
         if (entry.requirePassword) {
           showPasswordDialog((pw) => {
             if (joinAudio) { joinAudio.currentTime = 0; joinAudio.play().catch(() => {}); }
@@ -398,6 +407,7 @@
       for (const entry of valid) {
         buildUserButton(entry, showNames, list, soundCfg);
       }
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();

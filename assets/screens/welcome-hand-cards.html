@@ -336,6 +336,7 @@
         zone.style.height = bbox.h    + 'px';
         zone.style.zIndex = String(i);
         zone.addEventListener('click', () => {
+          if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
           const doLogin = async (pw) => {
             // Resolve per-entry join sound at click time
             const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
@@ -356,6 +357,7 @@
 
         const visual = document.createElement('div');
         visual.className = 'cl-hand-card-visual';
+        visual.dataset.clUid = entry.userId;
         visual.style.left            = x + 'px';
         visual.style.bottom          = dip + 'px';
         visual.style.width           = CW + 'px';
@@ -429,6 +431,7 @@
       generateParticles();
       
       buildHandLayout(valid, showNames, soundCfg);
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();

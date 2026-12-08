@@ -498,6 +498,7 @@
       el.className = 'player-orb' + (activeEntry?.userId === entry.userId ? ' active' : '');
       el.style.cssText = `left:${x}px;top:${y}px;--c:${r},${g},${b};width:${orbSize}px;height:${orbSize}px;animation-delay:${i*.07}s`;
       el.dataset.uid = entry.userId;
+      el.dataset.clUid = entry.userId;
 
       el.innerHTML = `
         <div class="orb-shell" style="width:${orbSize}px;height:${orbSize}px">
@@ -632,6 +633,7 @@
    * @param {object} soundCfg
    */
   function enterRealm(entry, soundCfg) {
+    if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
     const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
     function doLogin(pw) {
       if (soundCfg.joinSoundEnabled !== false) {
@@ -686,7 +688,10 @@
     statusEl.remove();
 
     paintBg();
-    requestAnimationFrame(() => buildStage(valid, showNames, soundCfg));
+    requestAnimationFrame(() => {
+      buildStage(valid, showNames, soundCfg);
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
+    });
 
     // Center click → login
     document.getElementById('center').addEventListener('click', function() {

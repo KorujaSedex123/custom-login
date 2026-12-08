@@ -224,6 +224,33 @@
       opacity: 0.85;
     }
 
+    .cl-tarot-slot.is-occupied {
+      cursor: not-allowed;
+    }
+
+    .cl-tarot-slot.is-occupied .cl-tarot-card {
+      filter: grayscale(0.75) brightness(0.45);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(212, 175, 55, 0.14);
+    }
+
+    .cl-tarot-slot.is-occupied.is-active .cl-tarot-card,
+    .cl-tarot-slot.is-occupied:focus-visible .cl-tarot-card,
+    .cl-tarot-slot.is-occupied:active .cl-tarot-card {
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.86),
+        0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    .cl-tarot-slot.is-occupied .cl-tarot-foil {
+      opacity: 0 !important;
+    }
+
+    .cl-global-name-label.is-occupied-label {
+      color: rgba(244, 223, 157, 0.68);
+    }
+
     /* Global bottom Cinzel golden name label */
     .cl-global-name-label {
       position: fixed;
@@ -552,12 +579,14 @@
         }
 
         if (globalLabel) {
-          const activeLabel = activeIdx !== null ? cardStates[activeIdx].labelText : '';
+          const activeState = activeIdx !== null ? cardStates[activeIdx] : null;
+          const activeLabel = activeState ? activeState.labelText : '';
           if (activeLabel) {
-            globalLabel.textContent = activeLabel;
+            globalLabel.textContent = activeState.isOccupied ? `${activeLabel} • ONLINE` : activeLabel;
+            globalLabel.classList.toggle('is-occupied-label', activeState.isOccupied);
             globalLabel.classList.add('visible');
           } else {
-            globalLabel.classList.remove('visible');
+            globalLabel.classList.remove('visible', 'is-occupied-label');
           }
         }
       }
@@ -579,6 +608,7 @@
 
         const slot = document.createElement('div');
         slot.className = 'cl-tarot-slot';
+        slot.dataset.userId = entry.userId;
         slot.setAttribute('role', 'button');
         slot.setAttribute('tabindex', '0');
         slot.setAttribute('aria-label', accessibleName);
@@ -600,8 +630,9 @@
           baseAngle: 0,
           tiltX: 0,
           tiltY: 0,
+          isOccupied: false,
           applyTransform() {
-            const active = slot.classList.contains('is-active');
+            const active = !this.isOccupied && slot.classList.contains('is-active');
             if (active) {
               card.style.transform =
                 `translateY(-14px) rotateZ(0deg) rotateX(${this.tiltX.toFixed(2)}deg) rotateY(${this.tiltY.toFixed(2)}deg) scale3d(1.07, 1.07, 1.07)`;
@@ -652,6 +683,10 @@
         }
 
         function triggerLogin() {
+          if (state.isOccupied || isUserActive(entry.userId)) {
+            showBlockedNotice();
+            return;
+          }
           if (isJoining) return;
           const doLogin = async (pw) => {
             if (isJoining) return;
@@ -688,10 +723,11 @@
         slot.addEventListener('mouseenter', () => {
           hoveredIdx = idx;
           syncActiveUI();
-          triggerHoverSound();
+          if (!state.isOccupied) triggerHoverSound();
         });
 
         slot.addEventListener('mousemove', (e) => {
+          if (state.isOccupied) return;
           const rect = slot.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
           const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
@@ -724,7 +760,7 @@
         slot.addEventListener('focus', () => {
           focusedIdx = idx;
           syncActiveUI();
-          if (slot.matches(':focus-visible') && hoveredIdx !== idx) {
+          if (!state.isOccupied && slot.matches(':focus-visible') && hoveredIdx !== idx) {
             triggerHoverSound();
           }
         });
@@ -746,8 +782,34 @@
         });
       });
 
+      function applyOccupiedState(activeSet) {
+        for (const state of cardStates) {
+          const occupied = activeSet.has(state.entry.userId);
+          state.isOccupied = occupied;
+          state.slot.classList.toggle('is-occupied', occupied);
+          if (occupied) {
+            state.slot.setAttribute('aria-disabled', 'true');
+            state.slot.classList.remove('is-tilting');
+            state.tiltX = 0;
+            state.tiltY = 0;
+            if (!state.card.querySelector(':scope > .cl-occupied-badge')) {
+              const badge = document.createElement('span');
+              badge.className = 'cl-occupied-badge';
+              badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+              state.card.appendChild(badge);
+            }
+          } else {
+            state.slot.removeAttribute('aria-disabled');
+            state.card.querySelector(':scope > .cl-occupied-badge')?.remove();
+          }
+          state.applyTransform();
+        }
+        syncActiveUI();
+      }
+
       layoutSpread(cardStates);
       window.addEventListener('resize', scheduleLayout);
+      startActiveUserPolling(applyOccupiedState);
     }
 
     async function init() {

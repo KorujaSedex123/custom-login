@@ -1,26 +1,31 @@
 // shared.js — functions common to all layouts
 
 let _resolvedJsonPath = null;
+let _resolvedWorldId  = null;
+let _activeUserIds    = new Set();
+let _lastActiveFetchAt = 0;
+let _activeFetchPromise = null;
+const _activeListeners = new Set();
+let _socketIoLoadPromise = null;
+let _blockedToastTimer = null;
 
 /**
- * Resolves the per-world JSON path by querying /api/status for the active world ID.
- * Caches the result to avoid repeated fetches during a single page load.
- * Returns null if /api/status is unavailable or no world is active.
- * @returns {Promise<string|null>}
+ * Fetches /api/status (2s timeout) and caches worldId.
+ * Returns the parsed status object or null on failure.
+ * @returns {Promise<object|null>}
  */
-async function resolveJsonPath() {
-  if (_resolvedJsonPath) return _resolvedJsonPath;
+async function fetchWorldStatus() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2000);
   try {
     const res = await fetch('/api/status', { cache: 'no-cache', signal: controller.signal });
     if (res.ok) {
       const status = await res.json();
-      const worldId = status?.world;
-      if (worldId) {
-        _resolvedJsonPath = '/modules/custom-login/storage/welcome-' + worldId + '.json';
-        return _resolvedJsonPath;
+      if (status?.world) {
+        _resolvedWorldId = status.world;
+        _resolvedJsonPath = '/modules/custom-login/storage/welcome-' + status.world + '.json';
       }
+      return status;
     }
   } catch (e) {
     console.warn('custom-login | Could not read /api/status:', e);
@@ -31,13 +36,311 @@ async function resolveJsonPath() {
 }
 
 /**
+ * Resolves the per-world JSON path by querying /api/status for the active world ID.
+ * Caches the result to avoid repeated fetches during a single page load.
+ * Returns null if /api/status is unavailable or no world is active.
+ * @returns {Promise<string|null>}
+ */
+async function resolveJsonPath() {
+  if (_resolvedJsonPath) return _resolvedJsonPath;
+  await fetchWorldStatus();
+  return _resolvedJsonPath;
+}
+
+function _notifyActiveListeners(activeSet) {
+  for (const fn of _activeListeners) {
+    try { fn(activeSet); } catch (err) { console.warn('custom-login | active listener error:', err); }
+  }
+}
+
+function _setsEqual(a, b) {
+  if (a.size !== b.size) return false;
+  for (const v of a) { if (!b.has(v)) return false; }
+  return true;
+}
+
+/**
+ * Source A: Fetches /join HTML and parses select[name="userid" i] options.
+ * Returns null if no user options were found (e.g. client-rendered /join or non-HTML).
+ * @returns {Promise<Set<string>|null>}
+ */
+async function _fetchActiveFromJoinHtml() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const res = await fetch('/join', {
+      cache: 'no-cache',
+      credentials: 'same-origin',
+      signal: controller.signal
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const options = [...doc.querySelectorAll('select[name="userid" i] option')].filter(
+      opt => (opt.getAttribute('value') ?? opt.value ?? '').trim() !== ''
+    );
+    if (!options.length) return null;
+
+    const active = new Set();
+    for (const opt of options) {
+      const uid = (opt.getAttribute('value') ?? opt.value ?? '').trim();
+      if (!uid) continue;
+      if (
+        opt.disabled ||
+        opt.hasAttribute('disabled') ||
+        opt.classList.contains('active') ||
+        opt.dataset.active === 'true'
+      ) {
+        active.add(uid);
+      }
+    }
+    return active;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function _ensureSocketIoLoaded() {
+  if (typeof window.io === 'function') return Promise.resolve(true);
+  if (_socketIoLoadPromise) return _socketIoLoadPromise;
+  _socketIoLoadPromise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = '/socket.io/socket.io.js';
+    script.async = true;
+    script.onload = () => resolve(typeof window.io === 'function');
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+  return _socketIoLoadPromise;
+}
+
+/**
+ * Source B: Fallback via Socket.IO getJoinData when /join HTML has no server-rendered options.
+ * @returns {Promise<Set<string>|null>}
+ */
+async function _fetchActiveFromSocket() {
+  const hasIo = await _ensureSocketIoLoaded();
+  if (!hasIo) return null;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let socket = null;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { socket?.disconnect(); } catch {}
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 2500);
+    try {
+      socket = window.io({ path: '/socket.io', reconnection: false, timeout: 2500 });
+      socket.on('connect_error', () => finish(null));
+      socket.on('connect', () => {
+        try {
+          socket.emit('getJoinData', (data) => {
+            const users = data?.users;
+            if (!Array.isArray(users)) { finish(null); return; }
+            const active = new Set();
+            for (const u of users) {
+              const uid = u?._id || u?.id;
+              if (uid && u?.active === true) active.add(String(uid));
+            }
+            finish(active);
+          });
+        } catch {
+          finish(null);
+        }
+      });
+    } catch {
+      finish(null);
+    }
+  });
+}
+
+/**
+ * Source C: Fallback to GM-synced storage/active-<worldId>.json (2-minute freshness window).
+ * @returns {Promise<Set<string>|null>}
+ */
+async function _fetchActiveFromStorage() {
+  if (!_resolvedWorldId) await fetchWorldStatus();
+  if (!_resolvedWorldId) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2000);
+  try {
+    const res = await fetch('/modules/custom-login/storage/active-' + _resolvedWorldId + '.json', {
+      cache: 'no-cache',
+      signal: controller.signal
+    });
+    if (!res.ok) return null;
+    const payload = await res.json();
+    if (
+      typeof payload?.updatedAt !== 'number' ||
+      (Date.now() - payload.updatedAt) > 120000 ||
+      !Array.isArray(payload.activeUserIds)
+    ) {
+      return null;
+    }
+    return new Set(payload.activeUserIds.map(String).filter(Boolean));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Fetches the authoritative set of currently active/connected Foundry user IDs.
+ * Uses /api/status short-circuit (users === 0), GET /join HTML, Socket.IO getJoinData,
+ * and GM-synced active-<worldId>.json fallback.
+ * @param {{ force?: boolean }} [options]
+ * @returns {Promise<Set<string>>}
+ */
+async function fetchActiveUserIds({ force = false } = {}) {
+  const now = Date.now();
+  if (!force && (now - _lastActiveFetchAt) < 1500) {
+    return _activeUserIds;
+  }
+  if (_activeFetchPromise) return _activeFetchPromise;
+
+  _activeFetchPromise = (async () => {
+    try {
+      const status = await fetchWorldStatus();
+      if (status && status.users === 0) {
+        const empty = new Set();
+        const changed = !_setsEqual(_activeUserIds, empty);
+        _activeUserIds = empty;
+        _lastActiveFetchAt = Date.now();
+        if (changed) _notifyActiveListeners(_activeUserIds);
+        return _activeUserIds;
+      }
+
+      let active = await _fetchActiveFromJoinHtml();
+      if (active === null) active = await _fetchActiveFromSocket();
+      if (active === null) active = await _fetchActiveFromStorage();
+      if (active === null) active = new Set();
+
+      const changed = !_setsEqual(_activeUserIds, active);
+      _activeUserIds = active;
+      _lastActiveFetchAt = Date.now();
+      if (changed) _notifyActiveListeners(_activeUserIds);
+      return _activeUserIds;
+    } finally {
+      _activeFetchPromise = null;
+    }
+  })();
+
+  return _activeFetchPromise;
+}
+
+/**
+ * Returns true if the given userId is currently known to be connected.
+ * @param {string} userId
+ * @returns {boolean}
+ */
+function isUserActive(userId) {
+  return !!userId && _activeUserIds.has(userId);
+}
+
+/**
+ * Polls active user IDs periodically and notifies onChange immediately + on any change.
+ * Returns a stop() function.
+ * @param {function(Set<string>): void} onChange
+ * @param {number} [intervalMs=5000]
+ * @returns {function(): void}
+ */
+function startActiveUserPolling(onChange, intervalMs = 5000) {
+  let lastNotified = null;
+  const wrapped = (activeSet) => {
+    if (lastNotified && _setsEqual(lastNotified, activeSet)) return;
+    lastNotified = new Set(activeSet);
+    try { onChange(activeSet); } catch (err) { console.warn('custom-login | onChange error:', err); }
+  };
+
+  _activeListeners.add(wrapped);
+  fetchActiveUserIds({ force: true }).then(wrapped);
+
+  const timer = setInterval(() => {
+    if (document.hidden) return;
+    fetchActiveUserIds({ force: true }).then(wrapped);
+  }, intervalMs);
+
+  const onVis = () => {
+    if (!document.hidden) fetchActiveUserIds({ force: true }).then(wrapped);
+  };
+  document.addEventListener('visibilitychange', onVis);
+
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', onVis);
+    _activeListeners.delete(wrapped);
+  };
+}
+
+/**
+ * Updates all elements tagged with [data-cl-uid] to reflect occupied/online status.
+ * Adds/removes .cl-user-occupied, aria-disabled, and a compact .cl-occupied-badge.
+ * @param {Set<string>} [activeSet]
+ */
+function syncOccupiedElements(activeSet = _activeUserIds) {
+  document.querySelectorAll('[data-cl-uid]').forEach((el) => {
+    const uid = el.dataset.clUid;
+    const occupied = !!uid && activeSet.has(uid);
+    el.classList.toggle('cl-user-occupied', occupied);
+    if (occupied) {
+      el.setAttribute('aria-disabled', 'true');
+      let badge = el.querySelector(':scope > .cl-occupied-badge');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'cl-occupied-badge';
+        badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+        el.appendChild(badge);
+      }
+    } else {
+      el.removeAttribute('aria-disabled');
+      el.querySelector(':scope > .cl-occupied-badge')?.remove();
+    }
+  });
+}
+
+/**
+ * Displays a sleek dark/gold toast banner informing the player why login was blocked.
+ * @param {string} [message]
+ */
+function showBlockedNotice(message = 'Este usuário já está conectado / This user is already logged in.') {
+  let toast = document.getElementById('cl-blocked-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'cl-blocked-toast';
+    toast.setAttribute('role', 'alert');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  clearTimeout(_blockedToastTimer);
+  _blockedToastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 3500);
+}
+
+/**
  * Posts login credentials to /join and redirects on success.
+ * Re-checks active users immediately before posting to block duplicate logins.
  * @param {string} userId
  * @param {string} [password]
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>}
  */
 async function loginAs(userId, password = '') {
   try {
+    const active = await fetchActiveUserIds({ force: true });
+    if (active.has(userId)) {
+      _notifyActiveListeners(active);
+      showBlockedNotice();
+      return false;
+    }
+
     const res = await fetch('/join', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -45,16 +348,20 @@ async function loginAs(userId, password = '') {
       credentials: 'same-origin'
     });
     const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.status === 'error' || data.error) {
+      showBlockedNotice(data.message || data.error || ('Login failed (HTTP ' + res.status + ')'));
+      return false;
+    }
     if (data.redirect) {
       window.location.href = data.redirect;
-    } else if (res.ok) {
-      window.location.href = '/game';
-    } else {
-      alert('Login failed: ' + (data.error || ('HTTP ' + res.status)));
+      return true;
     }
+    window.location.href = '/game';
+    return true;
   } catch (err) {
     console.error('custom-login | login error:', err);
-    alert('Login failed. See browser console for details.');
+    showBlockedNotice('Login failed. See browser console for details.');
+    return false;
   }
 }
 
@@ -327,6 +634,56 @@ function injectSharedStyles() {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       pointer-events: none;
       transition: opacity 200ms;
+    }
+    #cl-blocked-toast {
+      position: fixed; top: 1.25rem; left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 200;
+      padding: 0.7rem 1.35rem;
+      border-radius: 999px;
+      background: rgba(12, 9, 20, 0.92);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.75), 0 0 20px rgba(212,175,55,0.2);
+      color: #f6e7c1;
+      font-family: 'Cinzel', 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.85rem; letter-spacing: 0.05em;
+      text-align: center; max-width: min(92vw, 540px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cl-blocked-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .cl-user-occupied {
+      cursor: not-allowed !important;
+      filter: grayscale(0.75) brightness(0.48) !important;
+    }
+    .cl-user-occupied:hover {
+      filter: grayscale(0.75) brightness(0.55) !important;
+    }
+    .cl-occupied-badge {
+      position: absolute; top: 0.5rem; left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(8, 6, 15, 0.86);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.75);
+      color: #f4d88c;
+      font-family: 'Cinzel', 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em;
+      white-space: nowrap; pointer-events: none;
+    }
+    .cl-occupied-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #f5b942;
+      box-shadow: 0 0 8px rgba(245, 185, 66, 0.9);
+      flex-shrink: 0;
     }
   `;
   document.head.appendChild(style);

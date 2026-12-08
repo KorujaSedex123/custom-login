@@ -260,6 +260,7 @@
       const cardH = Math.round(CARD_WIDTH * 16 / 9);
       const wrap = document.createElement('div');
       wrap.className = 'cl-card';
+      wrap.dataset.clUid = entry.userId;
       wrap.style.width  = CARD_WIDTH + 'px';
       wrap.style.height = cardH + 'px';
       wrap.style.marginRight = CARD_GAP + 'px';
@@ -307,7 +308,8 @@
         }
       });
       
-      wrap.addEventListener('click', () => { 
+      wrap.addEventListener('click', () => {
+        if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
         const doLogin = async (pw) => {
           if (joinAudio) {
             joinAudio.currentTime = 0;
@@ -347,6 +349,7 @@
         applyPos(trackEl);
       }
       rafId = requestAnimationFrame(() => tick(trackEl));
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     function scrollBy(delta, trackEl) {
@@ -449,6 +452,7 @@
       }, true);
 
       rafId = requestAnimationFrame(() => tick(trackEl));
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();

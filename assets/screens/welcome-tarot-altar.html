@@ -360,6 +360,30 @@
       opacity: 0.9;
     }
 
+    .ta-hero-card.is-occupied {
+      cursor: not-allowed;
+      animation: none;
+      filter: grayscale(0.75) brightness(0.46);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.16),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .ta-hero-card.is-occupied:hover,
+    .ta-hero-card.is-occupied:focus-visible {
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.24),
+        0 20px 44px rgba(0, 0, 0, 0.88);
+    }
+
+    .ta-hero-card.is-occupied .ta-hero-foil {
+      opacity: 0 !important;
+    }
+
+    .ta-enter-cue.is-blocked {
+      color: rgba(245, 185, 66, 0.82);
+    }
+
     /* ─── Character Name & Enter Cue ─── */
     .ta-hero-meta {
       display: flex;
@@ -504,6 +528,17 @@
       display: block;
       pointer-events: none;
       user-select: none;
+    }
+
+    .ta-mini-card.is-occupied {
+      filter: grayscale(0.75) brightness(0.5);
+    }
+
+    .ta-mini-card.is-occupied .cl-occupied-badge {
+      top: 0.3rem;
+      padding: 0.14rem 0.4rem;
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
     }
 
     .ta-mini-card .cl-card-placeholder {
@@ -709,6 +744,7 @@
       const heroFace        = document.getElementById('ta-hero-face');
       const heroFoil        = document.getElementById('ta-hero-foil');
       const heroNameEl      = document.getElementById('ta-hero-name');
+      const heroEnterCue    = document.getElementById('ta-enter-cue');
       const prevBtn         = document.getElementById('ta-prev');
       const nextBtn         = document.getElementById('ta-next');
       const dock            = document.getElementById('ta-dock');
@@ -732,8 +768,41 @@
         playSound(hoverSrc, 0.6);
       }
 
+      function updateHeroOccupiedUI() {
+        const entry = activeIndex >= 0 ? entries[activeIndex] : null;
+        const occupied = !!entry && isUserActive(entry.userId);
+        heroCard.classList.toggle('is-occupied', occupied);
+        if (occupied) {
+          heroCard.setAttribute('aria-disabled', 'true');
+          heroTilt.classList.remove('is-tilting');
+          heroTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+          if (!heroCard.querySelector(':scope > .cl-occupied-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'cl-occupied-badge';
+            badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+            heroCard.appendChild(badge);
+          }
+          if (heroEnterCue) {
+            heroEnterCue.textContent = 'ONLINE • BLOCKED';
+            heroEnterCue.classList.add('is-blocked');
+          }
+        } else {
+          heroCard.removeAttribute('aria-disabled');
+          heroCard.querySelector(':scope > .cl-occupied-badge')?.remove();
+          if (heroEnterCue) {
+            heroEnterCue.textContent = 'Click card to enter';
+            heroEnterCue.classList.remove('is-blocked');
+          }
+        }
+      }
+
       function loginEntry(entry) {
         if (!entry || isLoggingIn) return;
+        if (isUserActive(entry.userId)) {
+          updateHeroOccupiedUI();
+          showBlockedNotice();
+          return;
+        }
         const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
 
         const doLogin = async (pw) => {
@@ -801,6 +870,7 @@
         }
 
         heroCard.setAttribute('aria-label', 'Enter as ' + accessibleName);
+        updateHeroOccupiedUI();
 
         const token = ++switchToken;
         if (swapTimer) {
@@ -948,6 +1018,7 @@
 
       heroPerspective.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
+        if (activeIndex >= 0 && isUserActive(entries[activeIndex].userId)) return;
         const rect = heroPerspective.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
@@ -1018,7 +1089,31 @@
         }
       });
 
-      selectCharacter(0, { instant: true });
+      function applyOccupiedState(activeSet) {
+        entries.forEach((entry, idx) => {
+          const btn = miniButtons[idx];
+          if (!btn) return;
+          const occupied = activeSet.has(entry.userId);
+          btn.classList.toggle('is-occupied', occupied);
+          if (occupied) {
+            btn.setAttribute('aria-disabled', 'true');
+            if (!btn.querySelector(':scope > .cl-occupied-badge')) {
+              const badge = document.createElement('span');
+              badge.className = 'cl-occupied-badge';
+              badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+              btn.appendChild(badge);
+            }
+          } else {
+            btn.removeAttribute('aria-disabled');
+            btn.querySelector(':scope > .cl-occupied-badge')?.remove();
+          }
+        });
+        updateHeroOccupiedUI();
+      }
+
+      const firstAvailableIdx = entries.findIndex(e => !isUserActive(e.userId));
+      selectCharacter(firstAvailableIdx >= 0 ? firstAvailableIdx : 0, { instant: true });
+      startActiveUserPolling(applyOccupiedState);
     }
 
     async function init() {
@@ -1063,6 +1158,7 @@
       statusEl.remove();
 
       document.body.classList.add('layout-tarot-altar');
+      await fetchActiveUserIds({ force: true });
       buildTarotAltarLayout(valid, showNames, soundCfg);
     }
 

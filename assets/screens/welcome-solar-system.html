@@ -249,6 +249,7 @@
 
         const p = document.createElement('div');
         p.className = 'planet';
+        p.dataset.clUid = entry.userId;
         
         if (entry.imageUrl) {
           const img = document.createElement('img');
@@ -293,6 +294,7 @@
         });
 
         p.addEventListener('click', () => {
+          if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
           const doLogin = async (pw) => {
             // Resolve per-entry join sound
             const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
@@ -364,6 +366,7 @@
       
       drawStars();
       buildSystem(valid, showNames, soundCfg);
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();

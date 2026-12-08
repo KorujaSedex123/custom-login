@@ -143,6 +143,9 @@
       text-shadow: 0 0 20px var(--sp-primary);
     }
     .sp-char-btn.active::before { height: 100%; }
+    .sp-char-btn .cl-occupied-badge {
+      left: auto; right: 0.25rem; top: 50%; transform: translateY(-50%);
+    }
 
     /* ─── Stage ─── */
     .sp-stage {
@@ -410,6 +413,8 @@
         els.rosterList.querySelectorAll('.sp-char-btn').forEach(function(btn, i) {
           btn.classList.toggle('active', i === index);
         });
+        els.portrait.dataset.clUid = entry.userId;
+        syncOccupiedElements();
 
         els.flash.classList.add('active');
         setTimeout(function() { els.flash.classList.remove('active'); }, 50);
@@ -464,6 +469,7 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'sp-char-btn';
+          btn.dataset.clUid = entry.userId;
           btn.textContent = displayName(entry);
 
           btn.addEventListener('mouseenter', function() {
@@ -477,6 +483,7 @@
             spSelectCharacter(idx);
           });
           btn.addEventListener('click', function() {
+            if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
             // Resolve per-entry join sound
             var joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
             if (entry.requirePassword) {
@@ -541,6 +548,7 @@
 
       document.body.classList.add('layout-sleek-phantom');
       buildSleekPhantomLayout(valid, showNames, soundCfg);
+      startActiveUserPolling(function(activeSet) { syncOccupiedElements(activeSet); });
     }
 
     init();

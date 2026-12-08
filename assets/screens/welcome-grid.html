@@ -245,6 +245,7 @@
       if (joinAudio)  joinAudio.volume  = 0.8;
       const wrap = document.createElement('div');
       wrap.className = 'cl-card-3d-wrap';
+      wrap.dataset.clUid = entry.userId;
       wrap.setAttribute('role', 'button');
 
       const inner = document.createElement('div');
@@ -314,7 +315,8 @@
         }
       });
 
-      wrap.addEventListener('click', () => { 
+      wrap.addEventListener('click', () => {
+        if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
         const doLogin = async (pw) => {
           if (joinAudio) {
             joinAudio.currentTime = 0;
@@ -386,6 +388,7 @@
       for (const entry of valid) {
         gridWrap.appendChild(build3DGridCard(entry, showNames, soundCfg));
       }
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();

@@ -231,6 +231,7 @@
       if (joinAudio)  joinAudio.volume  = 0.8;
       const card = document.createElement('div');
       card.className = 'cl-card';
+      card.dataset.clUid = entry.userId;
       card.setAttribute('role', 'button');
       card.setAttribute('aria-label', 'Login as ' + esc(displayName(entry)));
 
@@ -258,6 +259,7 @@
       });
       
       card.addEventListener('click', async () => {
+        if (isUserActive(entry.userId)) { showBlockedNotice(); return; }
         const doLogin = async (pw) => {
           if (joinAudio) {
             joinAudio.currentTime = 0;
@@ -351,6 +353,7 @@
       for (const entry of valid) {
         row.appendChild(buildRowCard(entry, showNames, soundCfg));
       }
+      startActiveUserPolling((activeSet) => syncOccupiedElements(activeSet));
     }
 
     init();
