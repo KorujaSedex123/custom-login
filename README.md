@@ -4,6 +4,8 @@ Replace Foundry VTT's boring default login page with a **visual character screen
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
+> **Fork attribution:** Based on the original [**Custom Login**](https://github.com/brunocalado/custom-login) module created by [**Mestre Digital (Bruno Calado)**](https://www.youtube.com/@mestredigital). This edition adds classic Tarot card layouts (`Tarot Spread` and `Tarot Altar`) and active-user login locking.
+
 ---
 
 ## ✨ Why use this?
@@ -28,6 +30,7 @@ The default Foundry login page is a plain text form. This module replaces it wit
 
 - 🖼️ **Visual login** — Players see a beautiful screen with their character portrait. One click and they're in.
 - 🔑 **Password support** — Optionally require a password for specific players. The prompt appears right on the login screen.
+- 🔒 **Active-user lock** — Automatically detects users already connected to the world, marks them as `ONLINE`, and blocks duplicate logins.
 - 👁️ **Show/hide players** — Choose which characters appear on the screen. Hide the GM, hide inactive players.
 - 🎨 **10 layouts to choose from** — Pick the style that fits your game's mood (see below).
 - 🌄 **Custom background** — Set any image or video as the background. You can even use your world's existing background automatically.
@@ -119,11 +122,22 @@ Because this fork keeps `"id": "custom-login"`, it works out-of-the-box with **J
 Once you push a `v*` tag to your GitHub repository, GitHub Actions builds `module.zip` and `module.json` automatically:
 
 ```
-https://github.com/<YOUR-USER>/<YOUR-REPO>/releases/latest/download/module.json
+https://github.com/KorujaSedex123/custom-login/releases/latest/download/module.json
 ```
 
 ### Option 2 — Local ZIP / Manual Install
 Run `powershell -ExecutionPolicy Bypass -File .\build-zip.ps1` to generate `dist/module.zip` with POSIX `/` paths, or copy this folder into Foundry VTT's `Data/modules/custom-login/`, restart Foundry VTT, and enable **Custom Login (Tarot)** in **Manage Modules**.
+
+---
+
+## 🙌 Credits / Créditos
+
+This project is a Tarot-focused fork of [**Custom Login**](https://github.com/brunocalado/custom-login), originally created by **Bruno Calado ([Mestre Digital](https://www.youtube.com/@mestredigital))**, who also created the **Jarbas** automation tooling for hosting Foundry VTT on Oracle Cloud.
+
+- **Original Module:** [brunocalado/custom-login](https://github.com/brunocalado/custom-login)
+- **YouTube Channel:** [Mestre Digital (@mestredigital)](https://www.youtube.com/@mestredigital)
+- **More Foundry VTT Projects:** [mestredigital.online](https://mestredigital.online/pages/projetos-en)
+- **Support the Original Creator:** [Buy Me a Coffee](https://buymeacoffee.com/mestredigital)
 
 ---
 
