@@ -1,3 +1,14 @@
+# 0.5.0
+
+- [Added] Two new classic Tarot layouts (`12` total): **Arcana Wheel** (`tarot-wheel`) celestial Wheel of Fortune ring and **Tarot Triad** (`tarot-triad`) Past · Present · Future 3-card reading spread.
+- [Added] **Tarot Themes** (`amethyst`, `crimson`, `emerald`, `abyssal`) configurable in the Appearance Editor and applied across all 4 Tarot layouts and in-session reveals.
+- [Added] **Custom Card Back** setting (with fallback to an ornate built-in SVG arcane card back) for players without portrait art and the reverse face of 3D reveals.
+- [Added] Per-entry **Arcana / Subtitle** field in the Welcome Editor, rendered below the character name across Tarot layouts.
+- [Added] **Occupied Card Style** selector (`dimmed`, `reversed`, `candle`) to customize how `ONLINE` players' cards appear while still locking duplicate logins.
+- [Added] **Ritual Entry** transition overlay when joining through Tarot layouts, automatically cleared if login fails or is cancelled.
+- [Added] **Ambient Music** support in the Sound Editor (enable toggle, audio file picker, and 0–100% volume slider) with a floating mute/unmute button on the login screen.
+- [Added] In-session **Tarot Reveal** (`TarotRevealDialog` + `game.modules.get("custom-login").api.revealTarotCard(...)`) using Foundry sockets (`"socket": true`) to flip and reveal a character or omen tarot card in 3D on all connected players' screens.
+
 # 0.4.2
 
 - [Fixed] Active-user detection no longer stops on client-hydrated `/join` pages that omit server-side `disabled` attributes: when `/join` HTML finds 0 disabled options and `/api/status` reports `users > 0`, detection now continues through Socket.IO `getJoinData` (with `session` cookie handshake), GM-synced `active-<worldId>.json`, and a single/full-world pigeonhole fallback (`totalUsers`).

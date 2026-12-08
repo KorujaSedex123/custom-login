@@ -12,6 +12,12 @@ import { generateWelcomePage } from "./welcome-generator.js";
 import { registerInvitationLinksHook } from "./invitation-links.js";
 import { registerPatchCheck } from "./patch-warning.js";
 import { registerActiveUsersSync } from "./active-users.js";
+import {
+  TarotRevealDialog,
+  revealTarotCard,
+  openTarotRevealDialog,
+  registerTarotReveal
+} from "./tarot-reveal.js";
 
 const MODULE_ID = "custom-login";
 
@@ -27,26 +33,32 @@ class AppearanceSettingsModel extends foundry.abstract.DataModel {
     return {
       backgroundUrl: new f.StringField({ blank: true, initial: "" }),
       template:      new f.StringField({ blank: false, initial: "carousel" }),
-      faviconUrl:    new f.StringField({ blank: true, initial: "modules/custom-login/assets/screens/favicon.ico" }),
-      screenTitle:   new f.StringField({ blank: true, initial: "Welcome" }),
-      videoAudio:    new f.BooleanField({ initial: true })
+      faviconUrl:         new f.StringField({ blank: true, initial: "modules/custom-login/assets/screens/favicon.ico" }),
+      screenTitle:        new f.StringField({ blank: true, initial: "Welcome" }),
+      videoAudio:         new f.BooleanField({ initial: true }),
+      tarotTheme:         new f.StringField({ blank: false, initial: "amethyst" }),
+      cardBackUrl:        new f.StringField({ blank: true, initial: "" }),
+      tarotOccupiedStyle: new f.StringField({ blank: false, initial: "dimmed" })
     };
   }
 }
 
 /**
  * DataModel for the welcome page audio cues (hover / join sounds and their
- * enabled flags). Centralises field types and defaults.
+ * enabled flags, plus optional ambient music). Centralises field types and defaults.
  */
 class SoundSettingsModel extends foundry.abstract.DataModel {
   /** @override */
   static defineSchema() {
     const f = foundry.data.fields;
     return {
-      hoverSound:        new f.StringField({ blank: true, initial: "modules/custom-login/assets/sfx/hover.mp3" }),
-      joinSound:         new f.StringField({ blank: true, initial: "modules/custom-login/assets/sfx/join.mp3" }),
-      hoverSoundEnabled: new f.BooleanField({ initial: true }),
-      joinSoundEnabled:  new f.BooleanField({ initial: true })
+      hoverSound:          new f.StringField({ blank: true, initial: "modules/custom-login/assets/sfx/hover.mp3" }),
+      joinSound:           new f.StringField({ blank: true, initial: "modules/custom-login/assets/sfx/join.mp3" }),
+      hoverSoundEnabled:   new f.BooleanField({ initial: true }),
+      joinSoundEnabled:    new f.BooleanField({ initial: true }),
+      ambientMusic:        new f.StringField({ blank: true, initial: "" }),
+      ambientMusicEnabled: new f.BooleanField({ initial: false }),
+      ambientMusicVolume:  new f.NumberField({ initial: 0.35, min: 0, max: 1 })
     };
   }
 }
@@ -111,9 +123,24 @@ Hooks.once("init", () => {
     default: {}
   });
 
+  game.settings.registerMenu(MODULE_ID, "tarotRevealMenu", {
+    name: "Tarot Reveal (In-Session)",
+    label: "Reveal Tarot Card",
+    hint: "Reveal a character or omen tarot card in 3D on all connected players' screens.",
+    icon: "fas fa-hat-wizard",
+    type: TarotRevealDialog,
+    restricted: true
+  });
+
   registerInvitationLinksHook();
   registerPatchCheck();
   registerActiveUsersSync();
+  registerTarotReveal();
+});
+
+Hooks.once("ready", () => {
+  const mod = game.modules.get(MODULE_ID);
+  if (mod) mod.api = { revealTarotCard, openTarotRevealDialog };
 });
 
 export { generateWelcomePage };

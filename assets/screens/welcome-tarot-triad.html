@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cl-bg-deep: #07040e;
+      --cl-bg-mid: #150b26;
+      --cl-accent: #d4af37;
+      --cl-accent-rgb: 212, 175, 55;
+      --cl-accent-bright: #f6e2a2;
+      --cl-glow-rgb: 138, 86, 214;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--cl-bg-deep, #07040e);
+      color: #f3ead3;
+      font-family: 'Cinzel', Georgia, serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =====================================================
+       VELVET TAROT CLOTH BACKDROP (hidden on custom bg)
+    ===================================================== */
+    .tt-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(var(--cl-glow-rgb), 0.24) 0%, rgba(var(--cl-glow-rgb), 0.08) 46%, transparent 74%),
+        radial-gradient(ellipse 100% 80% at 50% 100%, var(--cl-bg-mid, #150b26) 0%, transparent 66%),
+        radial-gradient(circle at 50% 48%, rgba(var(--cl-accent-rgb), 0.06) 0%, transparent 54%),
+        radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 1, 5, 0.88) 100%),
+        repeating-linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        var(--cl-bg-deep, #07040e);
+    }
+
+    .tt-cloth-geometry {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .tt-cloth-svg {
+      width: min(96vw, 1280px);
+      height: min(88vh, 780px);
+      opacity: 0.22;
+      filter: drop-shadow(0 0 18px rgba(var(--cl-accent-rgb), 0.16));
+    }
+
+    .tt-motes {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .tt-mote {
+      position: absolute;
+      bottom: -12px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        var(--cl-accent-bright, #f6e2a2) 0%,
+        rgba(var(--cl-accent-rgb), 0.55) 55%,
+        transparent 100%
+      );
+      box-shadow: 0 0 8px rgba(var(--cl-accent-rgb), 0.45);
+      opacity: 0;
+      animation: ttMoteRise var(--dur, 14s) linear var(--del, 0s) infinite;
+    }
+
+    @keyframes ttMoteRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.7);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--alpha, 0.48);
+      }
+      82% {
+        opacity: var(--alpha, 0.48);
+      }
+      100% {
+        transform: translate3d(var(--drift, 18px), -104vh, 0) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    body.has-custom-bg .tt-backdrop,
+    body.has-custom-bg .tt-cloth-geometry,
+    body.has-custom-bg .tt-motes {
+      display: none !important;
+    }
+
+    /* =====================================================
+       MAIN TRIAD STAGE
+    ===================================================== */
+    .tt-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(0.75rem, 2.2vh, 1.5rem) clamp(0.65rem, 2vw, 1.75rem) clamp(0.9rem, 2.4vh, 1.6rem);
+    }
+
+    body.layout-tarot-triad .tt-stage {
+      display: flex;
+    }
+
+    .tt-reading-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.65rem, 1.8vh, 1.25rem);
+      touch-action: pan-y;
+    }
+
+    .tt-spread-row {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.5rem, 2.5vw, 2.4rem);
+    }
+
+    /* ─── Navigation Arrows ─── */
+    .tt-nav-arrow {
+      width: clamp(2.2rem, 3.6vw, 2.95rem);
+      height: clamp(2.2rem, 3.6vw, 2.95rem);
+      border-radius: 50%;
+      border: 1px solid rgba(var(--cl-accent-rgb), 0.28);
+      background: rgba(8, 5, 16, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(var(--cl-accent-rgb), 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, transform 0.2s ease;
+    }
+
+    .tt-nav-arrow svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tt-nav-arrow:hover,
+    .tt-nav-arrow:focus-visible {
+      outline: none;
+      color: var(--cl-accent-bright, #f6e2a2);
+      border-color: rgba(var(--cl-accent-rgb), 0.72);
+      background: rgba(20, 12, 34, 0.78);
+      box-shadow: 0 0 18px rgba(var(--cl-accent-rgb), 0.26);
+      transform: scale(1.06);
+    }
+
+    .tt-nav-arrow:active {
+      transform: scale(0.95);
+    }
+
+    .tt-nav-arrow.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ─── 3-Slot Triad Table ─── */
+    .tt-triad-table {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1rem, 3.4vw, 3.4rem);
+      max-width: 100%;
+    }
+
+    .tt-triad-table.is-pair {
+      gap: clamp(1.35rem, 4.5vw, 4rem);
+    }
+
+    .tt-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(0.45rem, 1.1vh, 0.75rem);
+      flex-shrink: 0;
+    }
+
+    .tt-slot[hidden] {
+      display: none !important;
+    }
+
+    .tt-slot-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.58rem, 1.05vh, 0.72rem);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(var(--cl-accent-rgb), 0.62);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .tt-slot-label.is-present {
+      color: var(--cl-accent-bright, #f6e2a2);
+      letter-spacing: 0.26em;
+      font-weight: 600;
+      text-shadow: 0 0 14px rgba(var(--cl-accent-rgb), 0.42), 0 1px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    /* ─── Shared Card Styling (Exact-Fit Tarot) ─── */
+    .tt-card {
+      position: relative;
+      width: auto;
+      aspect-ratio: var(--card-ar, 0.6667);
+      border-radius: 0.55rem;
+      overflow: hidden;
+      cursor: pointer;
+      outline: none;
+      background: rgba(9, 6, 16, 0.82);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.28),
+        0 18px 42px rgba(0, 0, 0, 0.82),
+        0 6px 16px rgba(0, 0, 0, 0.58);
+      transition: aspect-ratio 0.25s ease, box-shadow 0.28s ease, opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .tt-card-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tt-card-face.is-switching {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .tt-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .tt-card-face .cl-card-placeholder {
+      background: radial-gradient(circle at 50% 40%, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 82%);
+      color: var(--cl-accent-bright, #f6e2a2);
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── Center Present Featured Card ─── */
+    .tt-present-perspective {
+      position: relative;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-present-aura {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(var(--cl-accent-rgb), 0.24) 0%,
+        rgba(var(--cl-glow-rgb), 0.14) 45%,
+        transparent 72%
+      );
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ttAuraPulse 4.6s ease-in-out infinite;
+    }
+
+    @keyframes ttAuraPulse {
+      0%, 100% { opacity: 0.68; transform: scale(0.97); }
+      50%      { opacity: 1; transform: scale(1.05); }
+    }
+
+    .tt-present-tilt {
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .tt-present-tilt.is-tilting {
+      transition: transform 0.09s ease-out;
+    }
+
+    .tt-present-card {
+      height: clamp(270px, 56vh, 520px);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.32),
+        0 0 36px rgba(var(--cl-accent-rgb), 0.18),
+        0 0 60px rgba(var(--cl-glow-rgb), 0.14),
+        0 24px 58px rgba(0, 0, 0, 0.88),
+        0 8px 22px rgba(0, 0, 0, 0.64);
+      animation: ttPresentGlow 4.6s ease-in-out infinite;
+    }
+
+    @keyframes ttPresentGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(var(--cl-accent-rgb), 0.3),
+          0 0 32px rgba(var(--cl-accent-rgb), 0.16),
+          0 0 54px rgba(var(--cl-glow-rgb), 0.12),
+          0 24px 58px rgba(0, 0, 0, 0.88),
+          0 8px 22px rgba(0, 0, 0, 0.64);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(var(--cl-accent-rgb), 0.48),
+          0 0 48px rgba(var(--cl-accent-rgb), 0.3),
+          0 0 74px rgba(var(--cl-glow-rgb), 0.2),
+          0 26px 64px rgba(0, 0, 0, 0.9),
+          0 10px 26px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    .tt-present-card:hover,
+    .tt-present-card:focus-visible {
+      box-shadow:
+        0 0 0 1.5px rgba(var(--cl-accent-rgb), 0.65),
+        0 0 56px rgba(var(--cl-accent-rgb), 0.36),
+        0 28px 68px rgba(0, 0, 0, 0.92),
+        0 10px 28px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Cursor-tracking gold & holographic foil shimmer */
+    .tt-present-foil {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background-image:
+        radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 240, 185, 0.18) 0%,
+          rgba(var(--cl-accent-rgb), 0.08) 34%,
+          transparent 64%
+        ),
+        linear-gradient(
+          var(--foil-angle, 125deg),
+          transparent 18%,
+          rgba(var(--cl-accent-rgb), 0.09) 38%,
+          rgba(var(--cl-glow-rgb), 0.09) 50%,
+          rgba(250, 232, 165, 0.1) 62%,
+          transparent 82%
+        );
+      background-size: 100% 100%, 220% 220%;
+      background-position: center, var(--fx, 50%) var(--fy, 50%);
+      mix-blend-mode: screen;
+    }
+
+    .tt-present-perspective:hover .tt-present-foil {
+      opacity: 0.92;
+    }
+
+    /* ─── Flanking Cards (Past & Future) ─── */
+    .tt-flank-card {
+      height: clamp(170px, 37vh, 340px);
+      opacity: 0.74;
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.22),
+        0 18px 38px rgba(0, 0, 0, 0.78);
+    }
+
+    .tt-flank-card.is-past {
+      transform: translateY(10px) rotate(-7deg);
+    }
+
+    .tt-flank-card.is-future {
+      transform: translateY(10px) rotate(7deg);
+    }
+
+    .tt-flank-card.is-past:hover,
+    .tt-flank-card.is-past:focus-visible {
+      opacity: 0.96;
+      transform: translateY(2px) rotate(-3.5deg) scale(1.03);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.56),
+        0 0 28px rgba(var(--cl-accent-rgb), 0.25),
+        0 22px 46px rgba(0, 0, 0, 0.86);
+    }
+
+    .tt-flank-card.is-future:hover,
+    .tt-flank-card.is-future:focus-visible {
+      opacity: 0.96;
+      transform: translateY(2px) rotate(3.5deg) scale(1.03);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.56),
+        0 0 28px rgba(var(--cl-accent-rgb), 0.25),
+        0 22px 46px rgba(0, 0, 0, 0.86);
+    }
+
+    .tt-flank-card .cl-occupied-badge {
+      top: 0.42rem;
+      padding: 0.18rem 0.46rem;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── Occupied State Styling ─── */
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .tt-card.is-occupied {
+      filter: grayscale(0.75) brightness(0.46);
+    }
+
+    body[data-occupied-style="reversed"] .tt-card.is-occupied {
+      filter: brightness(0.84);
+    }
+
+    .tt-present-card.is-occupied {
+      cursor: not-allowed;
+    }
+
+    body:not([data-occupied-style="candle"]) .tt-present-card.is-occupied {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.18),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .tt-present-card.is-occupied .tt-present-foil {
+      opacity: 0 !important;
+    }
+
+    /* ─── Footer Meta, Subtitle, Cue & Indicators ─── */
+    .tt-footer {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.32rem;
+      text-align: center;
+      padding-top: 0.2rem;
+    }
+
+    .tt-present-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.15rem, 2.55vh, 1.75rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f4e6c2;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 22px rgba(var(--cl-accent-rgb), 0.28);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tt-present-name.is-switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .tt-present-name:empty {
+      display: none;
+    }
+
+    .tt-present-subtitle {
+      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(0.92rem, 1.85vh, 1.2rem);
+      letter-spacing: 0.06em;
+      color: var(--cl-accent-bright, #f6e2a2);
+      opacity: 0.9;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.92), 0 0 16px rgba(var(--cl-accent-rgb), 0.24);
+      max-width: min(88vw, 520px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tt-present-subtitle.is-switching {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    .tt-present-subtitle:empty {
+      display: none;
+    }
+
+    .tt-enter-cue {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.62rem, 1.1vh, 0.74rem);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(var(--cl-accent-rgb), 0.7);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+      margin-top: 0.12rem;
+      transition: color 0.24s ease;
+    }
+
+    .tt-reading-area.is-card-hovered .tt-enter-cue:not(.is-blocked),
+    .tt-reading-area:has(.tt-present-card:focus-visible) .tt-enter-cue:not(.is-blocked) {
+      color: var(--cl-accent-bright, #f6e2a2);
+    }
+
+    .tt-enter-cue.is-blocked {
+      color: rgba(245, 185, 66, 0.88);
+    }
+
+    .tt-indicators {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+      min-height: 1.2rem;
+    }
+
+    .tt-indicators[hidden] {
+      display: none !important;
+    }
+
+    .tt-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .tt-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--cl-accent-rgb), 0.45);
+      background: rgba(var(--cl-accent-rgb), 0.16);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tt-dot:hover,
+    .tt-dot:focus-visible {
+      outline: none;
+      border-color: var(--cl-accent-bright, #f6e2a2);
+      background: rgba(var(--cl-accent-rgb), 0.5);
+    }
+
+    .tt-dot.active {
+      width: 22px;
+      background: var(--cl-accent, #d4af37);
+      border-color: var(--cl-accent-bright, #f6e2a2);
+      box-shadow: 0 0 10px rgba(var(--cl-accent-rgb), 0.55);
+    }
+
+    .tt-counter {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      color: rgba(var(--cl-accent-rgb), 0.64);
+    }
+
+    /* ─── Responsive Adjustments ─── */
+    @media (max-width: 960px) {
+      .tt-triad-table {
+        gap: clamp(0.75rem, 2.4vw, 1.75rem);
+      }
+      .tt-present-card {
+        height: min(clamp(250px, 50vh, 460px), 44vw);
+      }
+      .tt-flank-card {
+        height: min(clamp(145px, 32vh, 290px), 27vw);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tt-spread-row {
+        gap: 0.35rem;
+      }
+      .tt-triad-table {
+        gap: 0.55rem;
+      }
+      .tt-nav-arrow {
+        width: 2rem;
+        height: 2rem;
+      }
+      .tt-present-card {
+        height: min(clamp(220px, 46vh, 380px), 42vw);
+      }
+      .tt-flank-card {
+        height: min(clamp(120px, 26vh, 230px), 23vw);
+      }
+      .tt-flank-card.is-past {
+        transform: translateY(6px) rotate(-5deg);
+      }
+      .tt-flank-card.is-future {
+        transform: translateY(6px) rotate(5deg);
+      }
+      .tt-slot-label {
+        font-size: 0.5rem;
+        letter-spacing: 0.14em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-mote,
+      .tt-present-aura,
+      .tt-present-card {
+        animation: none !important;
+      }
+      .tt-present-tilt,
+      .tt-card,
+      .tt-card-face,
+      .tt-dot {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Velvet tarot reading cloth backdrop (hidden when custom bg is active) -->
+  <div class="tt-backdrop" aria-hidden="true"></div>
+
+  <div class="tt-cloth-geometry" aria-hidden="true">
+    <svg class="tt-cloth-svg" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <defs>
+        <linearGradient id="ttClothAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="var(--cl-accent, #d4af37)" stop-opacity="0.1" />
+          <stop offset="50%" stop-color="var(--cl-accent-bright, #f6e2a2)" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="var(--cl-accent, #d4af37)" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+
+      <!-- Reading table frame & geometric triad lines -->
+      <rect x="34" y="28" width="1132" height="664" rx="18" stroke="url(#ttClothAccent)" stroke-width="0.9" stroke-opacity="0.45" />
+      <rect x="46" y="40" width="1108" height="640" rx="14" stroke="url(#ttClothAccent)" stroke-width="0.6" stroke-dasharray="4 10" stroke-opacity="0.35" />
+
+      <!-- Central altar circles -->
+      <circle cx="600" cy="360" r="245" stroke="url(#ttClothAccent)" stroke-width="0.95" stroke-opacity="0.45" />
+      <circle cx="600" cy="360" r="215" stroke="url(#ttClothAccent)" stroke-width="0.7" stroke-dasharray="3 10" stroke-opacity="0.4" />
+      <circle cx="600" cy="360" r="320" stroke="url(#ttClothAccent)" stroke-width="0.65" stroke-dasharray="1 14" stroke-opacity="0.35" />
+
+      <!-- Triad reading axis linking Past · Present · Future -->
+      <line x1="140" y1="360" x2="1060" y2="360" stroke="url(#ttClothAccent)" stroke-width="0.8" stroke-opacity="0.38" />
+      <path d="M 230 360 Q 600 110 970 360" stroke="url(#ttClothAccent)" stroke-width="0.75" stroke-opacity="0.35" />
+      <path d="M 230 360 Q 600 610 970 360" stroke="url(#ttClothAccent)" stroke-width="0.75" stroke-opacity="0.35" />
+
+      <!-- Flanking card halos -->
+      <circle cx="265" cy="360" r="105" stroke="url(#ttClothAccent)" stroke-width="0.7" stroke-dasharray="5 9" stroke-opacity="0.35" />
+      <circle cx="935" cy="360" r="105" stroke="url(#ttClothAccent)" stroke-width="0.7" stroke-dasharray="5 9" stroke-opacity="0.35" />
+
+      <!-- Moon Phases across the top zenith arc -->
+      <g stroke="var(--cl-accent-bright, #f6e2a2)" stroke-width="1" stroke-opacity="0.65">
+        <!-- Full moon at zenith -->
+        <circle cx="600" cy="74" r="11" fill="var(--cl-accent, #d4af37)" fill-opacity="0.22" />
+        <!-- Waxing & Waning crescents flanking -->
+        <path d="M 526 71 A 10 10 0 1 0 526 89 A 7.5 10 0 1 1 526 71 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.22" />
+        <path d="M 674 71 A 10 10 0 1 1 674 89 A 7.5 10 0 1 0 674 71 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.22" />
+        <!-- Outer crescent phases -->
+        <path d="M 455 83 A 8 8 0 1 0 455 97 A 4 8 0 1 1 455 83 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.14" />
+        <path d="M 745 83 A 8 8 0 1 1 745 97 A 4 8 0 1 0 745 83 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.14" />
+      </g>
+
+      <!-- Cardinal diamond points -->
+      <polygon points="600,115 606,125 600,135 594,125" fill="var(--cl-accent-bright, #f6e2a2)" fill-opacity="0.55" />
+      <polygon points="600,585 606,595 600,605 594,595" fill="var(--cl-accent-bright, #f6e2a2)" fill-opacity="0.55" />
+    </svg>
+  </div>
+
+  <!-- Floating dust motes (hidden when custom bg is active) -->
+  <div class="tt-motes" id="tt-motes" aria-hidden="true"></div>
+
+  <!-- Main Tarot Triad UI -->
+  <main class="tt-stage" id="tt-stage">
+    <section class="tt-reading-area" id="tt-reading-area" aria-label="Tarot Triad Reading">
+      <div class="tt-spread-row">
+        <button type="button" class="tt-nav-arrow prev" id="tt-prev" aria-label="Previous card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+
+        <div class="tt-triad-table" id="tt-triad-table">
+          <!-- I · PAST -->
+          <div class="tt-slot tt-slot-past" id="tt-slot-past">
+            <span class="tt-slot-label">I &middot; PAST</span>
+            <div class="tt-card tt-flank-card is-past" id="tt-card-past" role="button" tabindex="0" aria-label="Past card">
+              <div class="tt-card-face" id="tt-face-past"></div>
+            </div>
+          </div>
+
+          <!-- II · PRESENT (Center Featured) -->
+          <div class="tt-slot tt-slot-present" id="tt-slot-present">
+            <span class="tt-slot-label is-present">II &middot; PRESENT</span>
+            <div class="tt-present-perspective" id="tt-present-perspective">
+              <div class="tt-present-aura" aria-hidden="true"></div>
+              <div class="tt-present-tilt" id="tt-present-tilt">
+                <div class="tt-card tt-present-card" id="tt-present-card" role="button" tabindex="0" aria-label="Enter as character">
+                  <div class="tt-card-face" id="tt-present-face"></div>
+                  <div class="tt-present-foil" id="tt-present-foil" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- III · FUTURE -->
+          <div class="tt-slot tt-slot-future" id="tt-slot-future">
+            <span class="tt-slot-label">III &middot; FUTURE</span>
+            <div class="tt-card tt-flank-card is-future" id="tt-card-future" role="button" tabindex="0" aria-label="Future card">
+              <div class="tt-card-face" id="tt-face-future"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="tt-nav-arrow next" id="tt-next" aria-label="Next card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <footer class="tt-footer">
+      <h1 class="tt-present-name" id="tt-present-name"></h1>
+      <p class="tt-present-subtitle" id="tt-present-subtitle"></p>
+      <p class="tt-enter-cue" id="tt-enter-cue">CLICK CARD TO ENTER</p>
+      <div class="tt-indicators" id="tt-indicators">
+        <div class="tt-dots" id="tt-dots"></div>
+        <span class="tt-counter" id="tt-counter"></span>
+      </div>
+    </footer>
+  </main>
+
+  <div id="cl-status">Loading&hellip;</div>
+
+  <script src="/modules/custom-login/assets/screens/shared.js"></script>
+  <script>
+    try { history.replaceState(null, '', 'index.html'); } catch (_) {}
+
+    const DEFAULT_AR = 2 / 3;
+
+    /**
+     * Clamps a natural image aspect ratio to the supported tarot range [0.50, 0.80].
+     * @param {number} naturalWidth
+     * @param {number} naturalHeight
+     * @returns {number}
+     */
+    function clampTarotAspectRatio(naturalWidth, naturalHeight) {
+      if (!naturalWidth || !naturalHeight) return DEFAULT_AR;
+      return Math.min(0.80, Math.max(0.50, naturalWidth / naturalHeight));
+    }
+
+    /**
+     * Resolves the visible display name for an entry respecting both global showNames
+     * and per-entry entry.showName ('none' | 'user' | 'actor' | default).
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @returns {string}
+     */
+    function resolveEntryName(entry, showNames) {
+      if (!showNames) return '';
+      switch (entry.showName) {
+        case 'none':  return '';
+        case 'user':  return entry.userName || displayName(entry);
+        case 'actor': return entry.characterName || entry.userName || displayName(entry);
+        default:      return displayName(entry);
+      }
+    }
+
+    /**
+     * Resolves the italic subtitle shown beneath the center card's name.
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @returns {string}
+     */
+    function resolveEntrySubtitle(entry, showNames) {
+      if (!showNames || !entry || entry.showName === 'none') return '';
+      return String(entry.subtitle || '').trim();
+    }
+
+    /**
+     * Plays a sound URL if configured, catching autoplay rejections cleanly.
+     * @param {string} src
+     * @param {number} volume
+     */
+    function playSound(src, volume) {
+      if (!src) return;
+      try {
+        const audio = new Audio(toAbsolute(src));
+        audio.volume = volume;
+        audio.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    /**
+     * Populates floating dust motes in the default velvet backdrop.
+     */
+    function buildDustMotes() {
+      const container = document.getElementById('tt-motes');
+      if (!container) return;
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const mote = document.createElement('div');
+        mote.className = 'tt-mote';
+        const size  = (1.5 + Math.random() * 2.8).toFixed(2);
+        const dur   = (11 + Math.random() * 14).toFixed(2);
+        const del   = (-(Math.random() * 25)).toFixed(2);
+        const drift = ((Math.random() - 0.5) * 64).toFixed(1);
+        const alpha = (0.20 + Math.random() * 0.44).toFixed(2);
+
+        mote.style.left   = (Math.random() * 100).toFixed(2) + '%';
+        mote.style.width  = size + 'px';
+        mote.style.height = size + 'px';
+        mote.style.setProperty('--dur', dur + 's');
+        mote.style.setProperty('--del', del + 's');
+        mote.style.setProperty('--drift', drift + 'px');
+        mote.style.setProperty('--alpha', alpha);
+        container.appendChild(mote);
+      }
+    }
+
+    /**
+     * Checks whether the shared password dialog is currently open.
+     * @returns {boolean}
+     */
+    function isPasswordDialogOpen() {
+      const dlg = document.getElementById('cl-pw-dialog');
+      return Boolean(dlg && !dlg.hasAttribute('hidden'));
+    }
+
+    /**
+     * Syncs occupied styling, aria-disabled, and .cl-occupied-badge on a card element.
+     * @param {HTMLElement} cardEl
+     * @param {object|null} entry
+     */
+    function syncCardOccupiedBadge(cardEl, entry) {
+      if (!cardEl) return;
+      const occupied = !!entry && isUserActive(entry.userId);
+      cardEl.classList.toggle('is-occupied', occupied);
+      if (occupied) {
+        cardEl.setAttribute('aria-disabled', 'true');
+        if (!cardEl.querySelector(':scope > .cl-occupied-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'cl-occupied-badge';
+          badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+          cardEl.appendChild(badge);
+        }
+      } else {
+        cardEl.removeAttribute('aria-disabled');
+        cardEl.querySelector(':scope > .cl-occupied-badge')?.remove();
+      }
+    }
+
+    /**
+     * Renders a single card slot (image with clamped natural ratio or card-back fallback).
+     * @param {object} slot
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @param {string} cardBackUrl
+     * @param {number} token
+     */
+    function renderSlotArt(slot, entry, showNames, cardBackUrl, token) {
+      const { cardEl, faceEl } = slot;
+      const visibleName = resolveEntryName(entry, showNames);
+
+      faceEl.innerHTML = '';
+
+      const applyCardBack = () => {
+        cardEl.style.setProperty('--card-ar', DEFAULT_AR.toFixed(4));
+        renderCardBackOrPlaceholder(faceEl, visibleName, cardBackUrl);
+        const backImg = faceEl.querySelector('.cl-card-back-img');
+        if (backImg) {
+          const syncBackRatio = () => {
+            if (slot.token !== token) return;
+            const ar = clampTarotAspectRatio(backImg.naturalWidth, backImg.naturalHeight);
+            cardEl.style.setProperty('--card-ar', ar.toFixed(4));
+          };
+          backImg.addEventListener('load', syncBackRatio, { once: true });
+          if (backImg.complete && backImg.naturalWidth > 0) syncBackRatio();
+        }
+        requestAnimationFrame(() => {
+          if (slot.token === token) faceEl.classList.remove('is-switching');
+        });
+      };
+
+      if (!entry.imageUrl) {
+        applyCardBack();
+        return;
+      }
+
+      const img = document.createElement('img');
+      img.className = 'tt-card-img';
+      img.alt = visibleName;
+      img.draggable = false;
+
+      let settled = false;
+      const revealWithRatio = () => {
+        if (settled || slot.token !== token) return;
+        settled = true;
+        const ar = clampTarotAspectRatio(img.naturalWidth, img.naturalHeight);
+        cardEl.style.setProperty('--card-ar', ar.toFixed(4));
+        requestAnimationFrame(() => {
+          if (slot.token === token) faceEl.classList.remove('is-switching');
+        });
+      };
+
+      img.addEventListener('load', revealWithRatio, { once: true });
+      img.addEventListener('error', () => {
+        if (settled || slot.token !== token) return;
+        settled = true;
+        faceEl.innerHTML = '';
+        applyCardBack();
+      }, { once: true });
+
+      img.src = toAbsolute(entry.imageUrl);
+      faceEl.appendChild(img);
+
+      if (img.complete && img.naturalWidth > 0) {
+        revealWithRatio();
+      } else {
+        cardEl.style.setProperty('--card-ar', DEFAULT_AR.toFixed(4));
+      }
+    }
+
+    /**
+     * Initializes the Tarot Triad (Past · Present · Future) spread layout.
+     * @param {object[]} entries
+     * @param {object} appearance
+     * @param {object} soundCfg
+     */
+    function buildTarotTriadLayout(entries, appearance, soundCfg) {
+      const showNames   = (appearance.showNames ?? 'yes') !== 'no';
+      const cardBackUrl = appearance.cardBackUrl || '';
+      const count       = entries.length;
+
+      const readingArea        = document.getElementById('tt-reading-area');
+      const triadTable         = document.getElementById('tt-triad-table');
+      const prevBtn            = document.getElementById('tt-prev');
+      const nextBtn            = document.getElementById('tt-next');
+      const presentPerspective = document.getElementById('tt-present-perspective');
+      const presentTilt        = document.getElementById('tt-present-tilt');
+      const presentFoil        = document.getElementById('tt-present-foil');
+      const presentNameEl      = document.getElementById('tt-present-name');
+      const presentSubtitleEl  = document.getElementById('tt-present-subtitle');
+      const enterCueEl         = document.getElementById('tt-enter-cue');
+      const indicatorsEl       = document.getElementById('tt-indicators');
+      const dotsEl             = document.getElementById('tt-dots');
+      const counterEl          = document.getElementById('tt-counter');
+
+      const slots = {
+        past: {
+          wrapEl: document.getElementById('tt-slot-past'),
+          cardEl: document.getElementById('tt-card-past'),
+          faceEl: document.getElementById('tt-face-past'),
+          entry:  null,
+          index:  -1,
+          token:  0
+        },
+        present: {
+          wrapEl: document.getElementById('tt-slot-present'),
+          cardEl: document.getElementById('tt-present-card'),
+          faceEl: document.getElementById('tt-present-face'),
+          entry:  null,
+          index:  -1,
+          token:  0
+        },
+        future: {
+          wrapEl: document.getElementById('tt-slot-future'),
+          cardEl: document.getElementById('tt-card-future'),
+          faceEl: document.getElementById('tt-face-future'),
+          entry:  null,
+          index:  -1,
+          token:  0
+        }
+      };
+
+      let activeIndex   = -1;
+      let swapTimer     = null;
+      let switchToken   = 0;
+      let isLoggingIn   = false;
+      let lastWheelAt   = 0;
+      let swipeSuppress = false;
+
+      // Visibility rules for 1, 2, or 3+ players
+      if (count <= 1) {
+        slots.past.wrapEl.hidden = true;
+        slots.future.wrapEl.hidden = true;
+        prevBtn.classList.add('is-hidden');
+        nextBtn.classList.add('is-hidden');
+        indicatorsEl.hidden = true;
+      } else if (count === 2) {
+        slots.past.wrapEl.hidden = true;
+        slots.future.wrapEl.hidden = false;
+        triadTable.classList.add('is-pair');
+      }
+
+      // Build indicator dots for small-to-medium rosters
+      const dotButtons = [];
+      if (count > 1) {
+        if (count <= 14) {
+          entries.forEach((entry, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'tt-dot';
+            dot.setAttribute('aria-label', resolveEntryName(entry, showNames) || displayName(entry));
+            dot.addEventListener('click', () => {
+              selectCharacter(idx, { playHover: true });
+            });
+            dotButtons.push(dot);
+            dotsEl.appendChild(dot);
+          });
+        }
+      }
+
+      function playHoverFor(entry) {
+        if (!entry || soundCfg.hoverSoundEnabled === false) return;
+        const hoverSrc = entry.hoverSound || soundCfg.hoverSound || 'modules/custom-login/assets/sfx/hover.mp3';
+        playSound(hoverSrc, 0.6);
+      }
+
+      function updateAllOccupiedUI() {
+        syncCardOccupiedBadge(slots.past.cardEl, slots.past.wrapEl.hidden ? null : slots.past.entry);
+        syncCardOccupiedBadge(slots.present.cardEl, slots.present.entry);
+        syncCardOccupiedBadge(slots.future.cardEl, slots.future.wrapEl.hidden ? null : slots.future.entry);
+
+        const occupied = !!slots.present.entry && isUserActive(slots.present.entry.userId);
+        if (occupied) {
+          presentTilt.classList.remove('is-tilting');
+          presentTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+          enterCueEl.textContent = 'ONLINE \u2022 BLOCKED';
+          enterCueEl.classList.add('is-blocked');
+        } else {
+          enterCueEl.textContent = 'CLICK CARD TO ENTER';
+          enterCueEl.classList.remove('is-blocked');
+        }
+      }
+
+      function loginEntry(entry) {
+        if (!entry || isLoggingIn) return;
+        if (isUserActive(entry.userId)) {
+          updateAllOccupiedUI();
+          showBlockedNotice();
+          return;
+        }
+
+        const visibleName = resolveEntryName(entry, showNames);
+        const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
+
+        const doLogin = async (pw) => {
+          if (isLoggingIn) return;
+          if (isUserActive(entry.userId)) {
+            updateAllOccupiedUI();
+            showBlockedNotice();
+            return;
+          }
+          isLoggingIn = true;
+          try {
+            let joinPromise = Promise.resolve();
+            if (soundCfg.joinSoundEnabled !== false && joinSrc) {
+              try {
+                const joinAudio = new Audio(toAbsolute(joinSrc));
+                joinAudio.volume = 0.8;
+                try { joinAudio.currentTime = 0; } catch (_) {}
+                joinAudio.play().catch(() => {});
+                joinPromise = new Promise((resolve) => {
+                  joinAudio.addEventListener('ended', resolve, { once: true });
+                  joinAudio.addEventListener('error', resolve, { once: true });
+                  setTimeout(resolve, 1100);
+                });
+              } catch (_) {}
+            }
+
+            await Promise.all([
+              playRitualEntry(slots.present.cardEl, entry, visibleName),
+              joinPromise
+            ]);
+
+            await loginAs(entry.userId, pw);
+          } finally {
+            isLoggingIn = false;
+          }
+        };
+
+        if (entry.requirePassword) {
+          showPasswordDialog(doLogin);
+        } else {
+          doLogin('');
+        }
+      }
+
+      function selectCharacter(index, options) {
+        const opts = options || {};
+        if (!count) return;
+        const normalized = ((index % count) + count) % count;
+        if (normalized === activeIndex) return;
+
+        activeIndex = normalized;
+        const presentIdx = activeIndex;
+        const pastIdx    = count >= 3 ? (activeIndex - 1 + count) % count : -1;
+        const futureIdx  = count >= 2 ? (activeIndex + 1) % count : -1;
+
+        slots.past.index    = pastIdx;
+        slots.past.entry    = pastIdx >= 0 ? entries[pastIdx] : null;
+        slots.present.index = presentIdx;
+        slots.present.entry = entries[presentIdx];
+        slots.future.index  = futureIdx;
+        slots.future.entry  = futureIdx >= 0 ? entries[futureIdx] : null;
+
+        if (opts.playHover) {
+          playHoverFor(slots.present.entry);
+        }
+
+        // Accessibility labels
+        const presentVisible = resolveEntryName(slots.present.entry, showNames);
+        slots.present.cardEl.setAttribute('aria-label', 'Enter as ' + (presentVisible || displayName(slots.present.entry)));
+        if (slots.past.entry) {
+          const pastName = resolveEntryName(slots.past.entry, showNames) || displayName(slots.past.entry);
+          slots.past.cardEl.setAttribute('aria-label', 'Select ' + pastName + ' (Past)');
+        }
+        if (slots.future.entry) {
+          const futureName = resolveEntryName(slots.future.entry, showNames) || displayName(slots.future.entry);
+          slots.future.cardEl.setAttribute('aria-label', 'Select ' + futureName + ' (Future)');
+        }
+
+        // Update indicators
+        dotButtons.forEach((dot, i) => {
+          dot.classList.toggle('active', i === activeIndex);
+          dot.setAttribute('aria-current', i === activeIndex ? 'true' : 'false');
+        });
+        if (count > 1) {
+          counterEl.textContent = (activeIndex + 1) + ' / ' + count;
+        }
+
+        updateAllOccupiedUI();
+
+        const token = ++switchToken;
+        if (swapTimer) {
+          clearTimeout(swapTimer);
+          swapTimer = null;
+        }
+
+        const applySpreadContent = () => {
+          if (token !== switchToken) return;
+
+          presentNameEl.textContent = presentVisible;
+          presentNameEl.classList.remove('is-switching');
+
+          presentSubtitleEl.textContent = resolveEntrySubtitle(slots.present.entry, showNames);
+          presentSubtitleEl.classList.remove('is-switching');
+
+          slots.present.token = token;
+          renderSlotArt(slots.present, slots.present.entry, showNames, cardBackUrl, token);
+
+          if (!slots.past.wrapEl.hidden && slots.past.entry) {
+            slots.past.token = token;
+            renderSlotArt(slots.past, slots.past.entry, showNames, cardBackUrl, token);
+          }
+
+          if (!slots.future.wrapEl.hidden && slots.future.entry) {
+            slots.future.token = token;
+            renderSlotArt(slots.future, slots.future.entry, showNames, cardBackUrl, token);
+          }
+        };
+
+        if (opts.instant) {
+          applySpreadContent();
+          return;
+        }
+
+        slots.present.faceEl.classList.add('is-switching');
+        if (!slots.past.wrapEl.hidden) slots.past.faceEl.classList.add('is-switching');
+        if (!slots.future.wrapEl.hidden) slots.future.faceEl.classList.add('is-switching');
+        presentNameEl.classList.add('is-switching');
+        presentSubtitleEl.classList.add('is-switching');
+
+        swapTimer = setTimeout(applySpreadContent, 130);
+      }
+
+      // 3D pointer-tracking tilt & gold/holographic foil on stationary Present perspective wrapper
+      presentPerspective.addEventListener('pointerenter', () => {
+        presentTilt.classList.add('is-tilting');
+        readingArea.classList.add('is-card-hovered');
+      });
+
+      presentPerspective.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (slots.present.entry && isUserActive(slots.present.entry.userId)) return;
+        const rect = presentPerspective.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+
+        const rotX = (-ny * 9).toFixed(2);
+        const rotY = (nx * 11).toFixed(2);
+        presentTilt.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+
+        const mx = ((nx + 1) * 50).toFixed(1) + '%';
+        const my = ((ny + 1) * 50).toFixed(1) + '%';
+        const fx = (50 + nx * 28).toFixed(1) + '%';
+        const fy = (50 + ny * 28).toFixed(1) + '%';
+        const angle = (125 + nx * 18).toFixed(1) + 'deg';
+
+        presentFoil.style.setProperty('--mx', mx);
+        presentFoil.style.setProperty('--my', my);
+        presentFoil.style.setProperty('--fx', fx);
+        presentFoil.style.setProperty('--fy', fy);
+        presentFoil.style.setProperty('--foil-angle', angle);
+      });
+
+      presentPerspective.addEventListener('pointerleave', () => {
+        presentTilt.classList.remove('is-tilting');
+        readingArea.classList.remove('is-card-hovered');
+        presentTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+
+      // Click & keyboard activation for Past, Present, Future cards
+      slots.present.cardEl.addEventListener('click', () => {
+        if (swipeSuppress) { swipeSuppress = false; return; }
+        if (slots.present.entry) loginEntry(slots.present.entry);
+      });
+
+      slots.past.cardEl.addEventListener('click', () => {
+        if (swipeSuppress) { swipeSuppress = false; return; }
+        if (count > 1) selectCharacter(activeIndex - 1, { playHover: true });
+      });
+
+      slots.future.cardEl.addEventListener('click', () => {
+        if (swipeSuppress) { swipeSuppress = false; return; }
+        if (count > 1) selectCharacter(activeIndex + 1, { playHover: true });
+      });
+
+      slots.past.cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (count > 1) selectCharacter(activeIndex - 1, { playHover: true });
+        }
+      });
+
+      slots.future.cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (count > 1) selectCharacter(activeIndex + 1, { playHover: true });
+        }
+      });
+
+      // Left / right arrow buttons
+      prevBtn.addEventListener('click', () => {
+        selectCharacter(activeIndex - 1, { playHover: true });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        selectCharacter(activeIndex + 1, { playHover: true });
+      });
+
+      // Mouse wheel navigation (debounced for trackpads)
+      window.addEventListener('wheel', (e) => {
+        if (count <= 1 || isPasswordDialogOpen()) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) < 12) return;
+        const now = Date.now();
+        if (now - lastWheelAt < 220) return;
+        lastWheelAt = now;
+        selectCharacter(activeIndex + (delta > 0 ? 1 : -1), { playHover: true });
+      }, { passive: true });
+
+      // Touch / pointer horizontal swipe navigation
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeTracking = false;
+
+      readingArea.addEventListener('pointerdown', (e) => {
+        if (count <= 1 || isPasswordDialogOpen()) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeTracking = true;
+      });
+
+      readingArea.addEventListener('pointerup', (e) => {
+        if (!swipeTracking) return;
+        swipeTracking = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          swipeSuppress = true;
+          setTimeout(() => { swipeSuppress = false; }, 120);
+          selectCharacter(activeIndex + (dx < 0 ? 1 : -1), { playHover: true });
+        }
+      });
+
+      readingArea.addEventListener('pointercancel', () => {
+        swipeTracking = false;
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (isPasswordDialogOpen()) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'ArrowLeft') {
+          if (count <= 1) return;
+          e.preventDefault();
+          selectCharacter(activeIndex - 1, { playHover: true });
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          if (count <= 1) return;
+          e.preventDefault();
+          selectCharacter(activeIndex + 1, { playHover: true });
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target && e.target.closest && e.target.closest('.tt-nav-arrow, .tt-flank-card, .tt-dot, #cl-music-toggle')) {
+            return;
+          }
+          e.preventDefault();
+          if (slots.present.entry) {
+            loginEntry(slots.present.entry);
+          }
+        }
+      });
+
+      const firstAvailableIdx = entries.findIndex(e => !isUserActive(e.userId));
+      selectCharacter(firstAvailableIdx >= 0 ? firstAvailableIdx : 0, { instant: true });
+      startActiveUserPolling(() => updateAllOccupiedUI());
+    }
+
+    async function init() {
+      injectSharedStyles();
+      const statusEl = document.getElementById('cl-status');
+      const jsonPath = await resolveJsonPath();
+      if (!jsonPath) { await showNoWorldPage(); return; }
+
+      const res = await fetch(jsonPath, { cache: 'no-cache' });
+      if (res.status === 404) { await showNoWorldPage(); return; }
+      if (!res.ok) {
+        statusEl.textContent = 'Could not load player list (' + res.status + ').';
+        return;
+      }
+
+      const raw        = await res.json();
+      const entries    = Array.isArray(raw) ? raw : (raw.entries    ?? []);
+      const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
+      const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
+
+      applyTarotTheme(appearance.tarotTheme || 'amethyst');
+      applyTarotOccupiedStyle(appearance.tarotOccupiedStyle || 'dimmed');
+
+      if (appearance.backgroundUrl) {
+        document.body.classList.add('has-custom-bg');
+        applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
+      } else {
+        buildDustMotes();
+      }
+
+      const faviconLink = document.createElement('link');
+      faviconLink.rel  = 'shortcut icon';
+      faviconLink.href = toAbsolute(appearance.faviconUrl || 'modules/custom-login/assets/screens/favicon.ico');
+      document.head.appendChild(faviconLink);
+
+      document.title = appearance.screenTitle || 'Welcome';
+
+      const valid = entries.filter(e => e.userId);
+      if (!valid.length) {
+        statusEl.textContent = 'No players configured yet. Ask your GM to set up the welcome page.';
+        return;
+      }
+
+      statusEl.remove();
+      document.body.classList.add('layout-tarot-triad');
+
+      initAmbientMusic(soundCfg);
+      await fetchActiveUserIds({ force: true });
+      buildTarotTriadLayout(valid, appearance, soundCfg);
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -34,9 +34,10 @@ export class SoundEditor extends foundry.applications.api.HandlebarsApplicationM
       closeOnSubmit: false
     },
     actions: {
-      pickHoverSound:  SoundEditor.#onPickHoverSound,
-      pickJoinSound:   SoundEditor.#onPickJoinSound,
-      saveAndGenerate: SoundEditor.#onSaveAndGenerate
+      pickHoverSound:   SoundEditor.#onPickHoverSound,
+      pickJoinSound:    SoundEditor.#onPickJoinSound,
+      pickAmbientMusic: SoundEditor.#onPickAmbientMusic,
+      saveAndGenerate:  SoundEditor.#onSaveAndGenerate
     }
   };
 
@@ -52,12 +53,28 @@ export class SoundEditor extends foundry.applications.api.HandlebarsApplicationM
    */
   async _prepareContext(options) {
     const s = game.settings.get(MODULE_ID, "soundSettings");
+    const volume = s.ambientMusicVolume ?? 0.35;
     return {
-      hoverSound:        s.hoverSound,
-      joinSound:         s.joinSound,
-      hoverSoundEnabled: s.hoverSoundEnabled,
-      joinSoundEnabled:  s.joinSoundEnabled
+      hoverSound:            s.hoverSound,
+      joinSound:             s.joinSound,
+      hoverSoundEnabled:     s.hoverSoundEnabled,
+      joinSoundEnabled:      s.joinSoundEnabled,
+      ambientMusic:          s.ambientMusic,
+      ambientMusicEnabled:   s.ambientMusicEnabled,
+      ambientMusicVolume:    volume,
+      ambientMusicVolumePct: Math.round(volume * 100)
     };
+  }
+
+  /** @override */
+  _onRender(context, options) {
+    const slider = this.element.querySelector("input[name='ambientMusicVolume']");
+    const label  = this.element.querySelector(".cl-volume-value");
+    if (slider && label) {
+      slider.addEventListener("input", () => {
+        label.textContent = `${slider.value}%`;
+      });
+    }
   }
 
   /**
@@ -103,6 +120,27 @@ export class SoundEditor extends foundry.applications.api.HandlebarsApplicationM
   }
 
   /**
+   * Opens FilePicker to choose looping ambient music for the welcome page.
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onPickAmbientMusic(event, target) {
+    await SoundEditor.#flushFormToSettings(this.element);
+    const s   = game.settings.get(MODULE_ID, "soundSettings");
+    const app = this;
+    new (FP())({
+      type: "audio",
+      current: s.ambientMusic || "",
+      callback: async (path) => {
+        const cur = game.settings.get(MODULE_ID, "soundSettings").toObject();
+        cur.ambientMusic = path;
+        await game.settings.set(MODULE_ID, "soundSettings", cur);
+        app.render();
+      }
+    }).browse();
+  }
+
+  /**
    * Persists sound settings and regenerates welcome.json, then closes the editor.
    * @param {PointerEvent} event
    * @param {HTMLElement} target
@@ -141,11 +179,18 @@ export class SoundEditor extends foundry.applications.api.HandlebarsApplicationM
    * @returns {Promise<void>}
    */
   static async #flushFormToSettings(container) {
+    const rawVol = container.querySelector("input[name='ambientMusicVolume']")?.value;
+    const volNum = rawVol !== undefined && rawVol !== "" ? Number(rawVol) : 35;
+    const ambientMusicVolume = Math.min(1, Math.max(0, (Number.isFinite(volNum) ? volNum : 35) / 100));
+
     await game.settings.set(MODULE_ID, "soundSettings", {
-      hoverSound:        container.querySelector(".cl-hover-sound-url")?.value               ?? DEFAULT_HOVER,
-      joinSound:         container.querySelector(".cl-join-sound-url")?.value                ?? DEFAULT_JOIN,
-      hoverSoundEnabled: container.querySelector("input[name='hoverSoundEnabled']")?.checked ?? true,
-      joinSoundEnabled:  container.querySelector("input[name='joinSoundEnabled']")?.checked  ?? true
+      hoverSound:          container.querySelector(".cl-hover-sound-url")?.value                  ?? DEFAULT_HOVER,
+      joinSound:           container.querySelector(".cl-join-sound-url")?.value                   ?? DEFAULT_JOIN,
+      hoverSoundEnabled:   container.querySelector("input[name='hoverSoundEnabled']")?.checked    ?? true,
+      joinSoundEnabled:    container.querySelector("input[name='joinSoundEnabled']")?.checked     ?? true,
+      ambientMusic:        container.querySelector(".cl-ambient-music-url")?.value                ?? "",
+      ambientMusicEnabled: container.querySelector("input[name='ambientMusicEnabled']")?.checked  ?? false,
+      ambientMusicVolume
     });
   }
 }

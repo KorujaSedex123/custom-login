@@ -1,0 +1,90 @@
+{{!-- Tarot Card Reveal Dialog template --}}
+<div class="cl-editor-wrap">
+
+  <p class="cl-description">
+    Choose a player tarot card or any custom omen image to reveal in 3D across connected screens.
+  </p>
+
+  {{!-- Preset selector --}}
+  <section class="cl-section">
+    <h3 class="cl-section-title"><i class="fas fa-hat-wizard"></i> Character / Card Preset</h3>
+    <select class="cl-user-select cl-reveal-preset" name="presetId">
+      <option value="" {{#unless presetId}}selected{{/unless}}>Custom / Manual</option>
+      {{#each presets}}
+      <option value="{{userId}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+    {{#unless hasPresets}}
+    <p class="cl-hint">No configured player entries yet — enter a custom image URL or browse below.</p>
+    {{/unless}}
+  </section>
+
+  {{!-- Card image preview & URL --}}
+  <section class="cl-section">
+    <h3 class="cl-section-title"><i class="fas fa-image"></i> Tarot Card Image</h3>
+
+    <div class="cl-reveal-preview-wrap">
+      {{#if hasImage}}
+        <img class="cl-reveal-preview" src="{{imageUrl}}" alt="Tarot card preview" />
+      {{else}}
+        <div class="cl-reveal-preview--empty">
+          <i class="fas fa-hat-wizard"></i>
+          <p>No card image selected</p>
+        </div>
+      {{/if}}
+    </div>
+
+    <div class="cl-sound-row">
+      <input type="text"
+             class="cl-text-input cl-reveal-image-url"
+             name="imageUrl"
+             value="{{imageUrl}}"
+             placeholder="modules/custom-login/assets/..." />
+      <button type="button" class="cl-btn cl-btn--ghost" data-action="pickRevealImage">
+        <i class="fas fa-folder-open"></i> Browse
+      </button>
+    </div>
+  </section>
+
+  {{!-- Title & Subtitle --}}
+  <section class="cl-section">
+    <h3 class="cl-section-title"><i class="fas fa-scroll"></i> Arcana Title &amp; Omen</h3>
+    <input type="text"
+           class="cl-text-input cl-reveal-title"
+           name="title"
+           value="{{title}}"
+           placeholder="Card Title / Character Name" />
+    <input type="text"
+           class="cl-text-input cl-reveal-subtitle"
+           name="subtitle"
+           value="{{subtitle}}"
+           placeholder="Subtitle / Omen (optional)" />
+  </section>
+
+  {{!-- Options --}}
+  <section class="cl-section">
+    <label class="cl-checkbox-label">
+      <input type="checkbox" name="reversed" {{#if reversed}}checked{{/if}} />
+      <span>Reversed (180°)</span>
+    </label>
+    <label class="cl-checkbox-label">
+      <input type="checkbox" name="broadcast" {{#if broadcast}}checked{{/if}} />
+      <span>Broadcast to all connected players</span>
+    </label>
+  </section>
+
+  {{!-- Actions --}}
+  <div class="cl-actions">
+    <div>
+      <button type="button" class="cl-btn cl-btn--secondary" data-action="drawRandom">
+        <i class="fas fa-dice"></i> Draw Random Card
+      </button>
+    </div>
+    <div class="cl-actions-right">
+      <button type="button" class="cl-btn cl-btn--primary" data-action="revealCard">
+        <i class="fas fa-eye"></i> Reveal Tarot Card
+      </button>
+    </div>
+  </div>
+
+</div>

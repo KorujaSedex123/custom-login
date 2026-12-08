@@ -5,9 +5,9 @@
  *
  * JSON shape:
  *   {
- *     entries:    [{ imageUrl, userId, userName, showName }],
- *     appearance: { backgroundUrl, template, faviconUrl, screenTitle },
- *     sounds:     { hoverSound, joinSound, hoverSoundEnabled, joinSoundEnabled }
+ *     entries:    [{ imageUrl, userId, userName, showName, subtitle }],
+ *     appearance: { backgroundUrl, template, faviconUrl, screenTitle, videoAudio, tarotTheme, cardBackUrl, tarotOccupiedStyle },
+ *     sounds:     { hoverSound, joinSound, hoverSoundEnabled, joinSoundEnabled, ambientMusic, ambientMusicEnabled, ambientMusicVolume }
  *   }
  */
 
@@ -40,6 +40,8 @@ export function normalizeTemplate(value) {
   if (t === "welcome-strips.html" || t === "strips") t = "row";
   if (t === "welcome-tarot-spread.html") t = "tarot-spread";
   if (t === "welcome-tarot-altar.html") t = "tarot-altar";
+  if (t === "welcome-tarot-wheel.html") t = "tarot-wheel";
+  if (t === "welcome-tarot-triad.html") t = "tarot-triad";
   return t;
 }
 
@@ -75,6 +77,7 @@ export async function generateWelcomePage(entries) {
       characterName:   u.character?.name    ?? "",
       requirePassword: pwMap[e.userId]       ?? false,
       showName:        showNameMap[e.userId] ?? "user",
+      subtitle:        e.subtitle            ?? "",
       hoverSound:      e.hoverSound          ?? "",
       joinSound:       e.joinSound           ?? ""
     });
@@ -91,6 +94,7 @@ export async function generateWelcomePage(entries) {
       characterName:   u.character?.name ?? "",
       requirePassword: false,
       showName:        "user",
+      subtitle:        "",
       hoverSound:      "",
       joinSound:       ""
     });
@@ -114,15 +118,21 @@ export async function generateWelcomePage(entries) {
       // backgroundUrl so the template does not suppress the built-in animation.
       backgroundUrl: (template === "solar-system" || template === "summoning-circle") ? "" : appearance.backgroundUrl,
       template,
-      faviconUrl:  appearance.faviconUrl,
-      screenTitle: appearance.screenTitle,
-      videoAudio:  appearance.videoAudio
+      faviconUrl:         appearance.faviconUrl,
+      screenTitle:        appearance.screenTitle,
+      videoAudio:         appearance.videoAudio,
+      tarotTheme:         appearance.tarotTheme,
+      cardBackUrl:        appearance.cardBackUrl,
+      tarotOccupiedStyle: appearance.tarotOccupiedStyle
     },
     sounds: {
-      hoverSound:        sounds.hoverSound,
-      joinSound:         sounds.joinSound,
-      hoverSoundEnabled: sounds.hoverSoundEnabled,
-      joinSoundEnabled:  sounds.joinSoundEnabled
+      hoverSound:          sounds.hoverSound,
+      joinSound:           sounds.joinSound,
+      hoverSoundEnabled:   sounds.hoverSoundEnabled,
+      joinSoundEnabled:    sounds.joinSoundEnabled,
+      ambientMusic:        sounds.ambientMusic,
+      ambientMusicEnabled: sounds.ambientMusicEnabled,
+      ambientMusicVolume:  sounds.ambientMusicVolume
     }
   };
 

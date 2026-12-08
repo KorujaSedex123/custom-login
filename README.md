@@ -4,7 +4,7 @@ Replace Foundry VTT's boring default login page with a **visual character screen
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
-> **Fork attribution:** Based on the original [**Custom Login**](https://github.com/brunocalado/custom-login) module created by [**Mestre Digital (Bruno Calado)**](https://www.youtube.com/@mestredigital). This edition adds classic Tarot card layouts (`Tarot Spread` and `Tarot Altar`) and active-user login locking.
+> **Fork attribution:** Based on the original [**Custom Login**](https://github.com/brunocalado/custom-login) module created by [**Mestre Digital (Bruno Calado)**](https://www.youtube.com/@mestredigital). This edition adds classic Tarot card layouts (`Tarot Spread`, `Tarot Altar`, `Arcana Wheel`, and `Tarot Triad`), Tarot themes & customization, ambient music, active-user login locking, and an in-session 3D Tarot Reveal tool.
 
 ---
 
@@ -30,12 +30,14 @@ The default Foundry login page is a plain text form. This module replaces it wit
 
 - 🖼️ **Visual login** — Players see a beautiful screen with their character portrait. One click and they're in.
 - 🔑 **Password support** — Optionally require a password for specific players. The prompt appears right on the login screen.
-- 🔒 **Active-user lock** — Automatically detects users already connected to the world, marks them as `ONLINE`, and blocks duplicate logins.
+- 🔒 **Active-user lock** — Automatically detects users already connected to the world, marks them as `ONLINE`, and blocks duplicate logins. Choose how occupied Tarot cards appear: **Dimmed**, **Reversed Card (180°)**, or **Candlelight Aura**.
 - 👁️ **Show/hide players** — Choose which characters appear on the screen. Hide the GM, hide inactive players.
-- 🎨 **10 layouts to choose from** — Pick the style that fits your game's mood (see below).
+- 🎨 **12 layouts to choose from** — Pick the style that fits your game's mood (see below).
+- 🌙 **Tarot customization** — Choose from 4 Tarot color palettes (**Amethyst & Gold**, **Crimson Velvet**, **Arcane Emerald**, **Abyssal Silver**), set a **Custom Card Back** (or use the built-in ornate SVG back), and add per-character **Arcana / Subtitles** plus a mystic ritual entry transition.
 - 🌄 **Custom background** — Set any image or video as the background. You can even use your world's existing background automatically.
 - 🔊 **Video background audio** — Optionally enable audio on video backgrounds, triggered on first user interaction.
-- 🎵 **Custom sounds** — Choose hover and join sound effects to give the screen a polished feel.
+- 🎵 **Custom sounds & Ambient music** — Choose hover and join sound effects, plus optional looping **Ambient Music** with volume control and an on-screen mute button.
+- 🔮 **In-session 3D Tarot Reveal** — Reveal any character card or custom omen card in 3D on all connected players' screens via **Module Settings → Reveal Tarot Card** or a macro.
 - 🏷️ **Custom title & favicon** — Set the browser tab title and icon so it looks like your own game portal.
 - 🔗 **Shareable link** — The module generates a single URL. Share it with your players and they're ready to go.
 - 🌍 **Multi-world support** — Works correctly when you run multiple worlds on the same Foundry server.
@@ -58,6 +60,8 @@ The default Foundry login page is a plain text form. This module replaces it wit
 | 🔮 **Summoning Circle** | 1:1 | Players as mystical orbs around a magic circle; each orb bears a unique arcane symbol in the player's color |
 | 🃏 **Tarot Spread** | 2:3 / 7:12 | Characters laid out in an interactive arc on a mystic table with 3D tilt and holographic shimmer |
 | 🕯️ **Tarot Altar** | 2:3 / 7:12 | Featured hero tarot card on a sacred altar with a miniature dock below |
+| 🎡 **Arcana Wheel** | 2:3 / 7:12 | Celestial Wheel of Fortune ring with a featured apex card, drag/scroll rotation, and 3D tilt |
+| 🌒 **Tarot Triad** | 2:3 / 7:12 | Three-card reading spread (**Past · Present · Future**) with a prominent center card and flanking slots |
 
 > **Image tip:** 9:16 layouts expect portrait-oriented images. 1:1 layouts expect square images. Tarot layouts preserve classic tarot proportions (2:3 / 7:12) without border cropping. See the [Image Format Guide](https://github.com/brunocalado/custom-login/wiki/Image-Format-Guide) for details.
 
@@ -68,11 +72,31 @@ The default Foundry login page is a plain text form. This module replaces it wit
 1. Install the module and enable it in Foundry
 2. Go to **Settings → Module Settings → Custom Login (Tarot)**
 3. Click **Open Welcome Editor**
-4. For each player, pick their portrait image, set a password if you want, and choose whether to show them on screen
-5. (Optional) Click **Appearance** to set a layout, background, title, and favicon
-6. (Optional) Click **Sounds** to configure hover and click audio
+4. For each player, pick their portrait image, optionally add an **Arcana / Subtitle**, set a password if you want, and choose whether to show them on screen
+5. (Optional) Click **Open Appearance Editor** to choose a layout, **Tarot Theme**, **Occupied Card** style, **Custom Card Back**, background, title, and favicon
+6. (Optional) Click **Open Sound Settings** to configure hover/join audio and looping **Ambient Music** (with volume slider)
 7. Click **Save and Close**
 8. Copy the URL shown and share it with your players — that's it
+
+---
+
+## 🔮 In-Session Tarot Reveal (GM Tool & Macro API)
+
+Once inside Foundry VTT, GMs can broadcast a dramatic 3D card-flip reveal to all connected players:
+
+- **UI Dialog:** Go to **Settings → Module Settings → Custom Login (Tarot) → Reveal Tarot Card** to pick a configured player card, browse any custom omen image, draw a random card, toggle **Reversed (180°)**, and broadcast to everyone.
+- **Macro / Script API:**
+
+```js
+game.modules.get("custom-login").api.revealTarotCard({
+  imageUrl: "worlds/my-world/cards/the-tower.webp",
+  title: "XVI · The Tower",
+  subtitle: "Sudden Upheaval",
+  reversed: false,
+  theme: "crimson", // "amethyst" | "crimson" | "emerald" | "abyssal"
+  broadcast: true
+});
+```
 
 ---
 

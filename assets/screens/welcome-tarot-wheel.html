@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cl-bg-deep: #07040e;
+      --cl-bg-mid: #150b26;
+      --cl-accent: #d4af37;
+      --cl-accent-rgb: 212, 175, 55;
+      --cl-accent-bright: #f6e2a2;
+      --cl-glow-rgb: 138, 86, 214;
+      --wheel-cx: 50vw;
+      --wheel-cy: 55vh;
+      --wheel-svg-size: min(86vh, 86vw, 820px);
+      --wheel-spin: 0deg;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--cl-bg-deep);
+      color: var(--cl-accent-bright);
+      font-family: 'Cinzel', Georgia, serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =====================================================
+       ARCANA WHEEL CELESTIAL BACKDROP (hidden on custom bg)
+    ===================================================== */
+    .tw-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 56% 50% at 50% 42%, rgba(var(--cl-glow-rgb), 0.28) 0%, rgba(var(--cl-glow-rgb), 0.10) 45%, transparent 74%),
+        radial-gradient(ellipse 84% 72% at 50% 60%, var(--cl-bg-mid) 0%, transparent 72%),
+        radial-gradient(circle at 50% 50%, rgba(var(--cl-accent-rgb), 0.06) 0%, transparent 56%),
+        radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 1, 5, 0.88) 100%),
+        var(--cl-bg-deep);
+    }
+
+    .tw-zodiac-wrap {
+      position: fixed;
+      left: var(--wheel-cx);
+      top: var(--wheel-cy);
+      width: var(--wheel-svg-size);
+      height: var(--wheel-svg-size);
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tw-zodiac-svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+      filter: drop-shadow(0 0 22px rgba(var(--cl-accent-rgb), 0.22));
+      overflow: visible;
+    }
+
+    .tw-wheel-outer-spin {
+      transform-origin: 400px 400px;
+      transform: rotate(var(--wheel-spin, 0deg));
+      transition: transform 0.12s linear;
+    }
+
+    .tw-wheel-ambient-cw {
+      transform-origin: 400px 400px;
+      animation: twSpinCW 150s linear infinite;
+    }
+
+    .tw-wheel-ambient-ccw {
+      transform-origin: 400px 400px;
+      animation: twSpinCCW 210s linear infinite;
+    }
+
+    @keyframes twSpinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes twSpinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+
+    .tw-motes {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .tw-mote {
+      position: absolute;
+      bottom: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--cl-accent-bright) 0%, rgba(var(--cl-accent-rgb), 0.55) 55%, transparent 100%);
+      box-shadow: 0 0 8px rgba(var(--cl-accent-rgb), 0.48);
+      opacity: 0;
+      animation: twMoteRise var(--dur, 14s) linear var(--del, 0s) infinite;
+    }
+
+    @keyframes twMoteRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.65);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--alpha, 0.5);
+      }
+      82% {
+        opacity: var(--alpha, 0.5);
+      }
+      100% {
+        transform: translate3d(var(--drift, 18px), -104vh, 0) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    body.has-custom-bg .tw-backdrop,
+    body.has-custom-bg .tw-zodiac-wrap,
+    body.has-custom-bg .tw-motes {
+      display: none !important;
+    }
+
+    /* =====================================================
+       ARCANA WHEEL STAGE
+    ===================================================== */
+    .tw-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    body.layout-tarot-wheel .tw-stage {
+      display: block;
+    }
+
+    .tw-stage.is-dragging {
+      cursor: grabbing;
+    }
+
+    .tw-wheel-orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(var(--cl-accent-rgb), 0.16);
+      box-shadow:
+        0 0 28px rgba(var(--cl-accent-rgb), 0.08),
+        inset 0 0 28px rgba(var(--cl-glow-rgb), 0.10);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+    }
+
+    .tw-wheel-orbit-ring::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 1px dashed rgba(var(--cl-accent-rgb), 0.12);
+    }
+
+    .tw-wheel-cards {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Stationary-hover wrapper positioned around the Wheel of Fortune arc */
+    .tw-wheel-slot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    .tw-card-perspective {
+      position: relative;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Pulsing aura behind the active apex card */
+    .tw-hero-aura {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(var(--cl-accent-rgb), 0.28) 0%,
+        rgba(var(--cl-glow-rgb), 0.14) 46%,
+        transparent 72%
+      );
+      filter: blur(20px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .tw-wheel-slot.is-active .tw-hero-aura {
+      opacity: 1;
+      animation: twAuraPulse 4.6s ease-in-out infinite;
+    }
+
+    @keyframes twAuraPulse {
+      0%, 100% {
+        opacity: 0.72;
+        transform: scale(0.97);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    .tw-card-tilt {
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .tw-card-tilt.is-tilting {
+      transition: transform 0.09s ease-out;
+    }
+
+    /* Minimalist luxury tarot card */
+    .tw-card {
+      position: relative;
+      height: clamp(230px, 46vh, 430px);
+      width: auto;
+      aspect-ratio: var(--card-ar, 0.6667);
+      border-radius: 0.55rem;
+      overflow: hidden;
+      cursor: pointer;
+      outline: none;
+      background: rgba(9, 6, 16, 0.84);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.24),
+        0 14px 32px rgba(0, 0, 0, 0.84),
+        0 4px 12px rgba(0, 0, 0, 0.62);
+      transition: aspect-ratio 0.26s ease, box-shadow 0.28s ease, filter 0.28s ease;
+    }
+
+    @media (max-width: 640px) {
+      .tw-card {
+        height: min(clamp(230px, 46vh, 430px), calc((100vw - 7.5rem) / var(--card-ar, 0.6667)));
+      }
+    }
+
+    .tw-wheel-slot:not(.is-active):hover .tw-card,
+    .tw-wheel-slot:not(.is-active) .tw-card:focus-visible {
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.62),
+        0 0 26px rgba(var(--cl-accent-rgb), 0.28),
+        0 18px 38px rgba(0, 0, 0, 0.88);
+    }
+
+    .tw-wheel-slot.is-active .tw-card:not(.is-occupied) {
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.34),
+        0 0 36px rgba(var(--cl-accent-rgb), 0.20),
+        0 24px 56px rgba(0, 0, 0, 0.88),
+        0 8px 20px rgba(0, 0, 0, 0.65);
+      animation: twCardGlowPulse 4.6s ease-in-out infinite;
+    }
+
+    @keyframes twCardGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(var(--cl-accent-rgb), 0.28),
+          0 0 32px rgba(var(--cl-accent-rgb), 0.18),
+          0 24px 56px rgba(0, 0, 0, 0.88),
+          0 8px 20px rgba(0, 0, 0, 0.65);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(var(--cl-accent-rgb), 0.46),
+          0 0 48px rgba(var(--cl-accent-rgb), 0.32),
+          0 26px 62px rgba(0, 0, 0, 0.90),
+          0 10px 24px rgba(0, 0, 0, 0.70);
+      }
+    }
+
+    .tw-wheel-slot.is-active .tw-card:not(.is-occupied):hover,
+    .tw-wheel-slot.is-active .tw-card:not(.is-occupied):focus-visible {
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.68),
+        0 0 54px rgba(var(--cl-accent-rgb), 0.38),
+        0 28px 66px rgba(0, 0, 0, 0.92),
+        0 10px 26px rgba(0, 0, 0, 0.72);
+    }
+
+    .tw-card-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+
+    .tw-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Subtle cursor-tracking gold specular & holographic foil shimmer (active card) */
+    .tw-card-foil {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+      background-image:
+        radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 238, 178, 0.18) 0%,
+          rgba(var(--cl-accent-rgb), 0.08) 34%,
+          transparent 64%
+        ),
+        linear-gradient(
+          var(--foil-angle, 125deg),
+          transparent 18%,
+          rgba(var(--cl-accent-rgb), 0.08) 38%,
+          rgba(var(--cl-glow-rgb), 0.07) 50%,
+          rgba(250, 232, 165, 0.09) 62%,
+          transparent 82%
+        );
+      background-size: 100% 100%, 220% 220%;
+      background-position: center, var(--fx, 50%) var(--fy, 50%);
+      mix-blend-mode: screen;
+    }
+
+    .tw-wheel-slot.is-active .tw-card-perspective:hover .tw-card-foil {
+      opacity: 0.92;
+    }
+
+    /* Occupied styles — scope grayscale dimming ONLY to dimmed (never candle or reversed) */
+    .tw-card.is-occupied {
+      cursor: not-allowed;
+    }
+
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .tw-card.is-occupied {
+      animation: none;
+      filter: grayscale(0.75) brightness(0.46);
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.16),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    body[data-occupied-style="reversed"] .tw-card.is-occupied {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb), 0.24),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .tw-card.is-occupied .tw-card-foil {
+      opacity: 0 !important;
+    }
+
+    .tw-wheel-slot.is-active:has(.tw-card.is-occupied) .tw-hero-aura {
+      opacity: 0.25;
+      animation: none;
+    }
+
+    /* ─── Navigation Arrows Flanking Apex Card ─── */
+    .tw-nav-arrow {
+      position: absolute;
+      z-index: 120;
+      width: clamp(2.25rem, 3.6vw, 3rem);
+      height: clamp(2.25rem, 3.6vw, 3rem);
+      border-radius: 50%;
+      border: 1px solid rgba(var(--cl-accent-rgb), 0.28);
+      background: rgba(10, 7, 18, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--cl-accent-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .tw-nav-arrow svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tw-nav-arrow:hover,
+    .tw-nav-arrow:focus-visible {
+      outline: none;
+      border-color: rgba(var(--cl-accent-rgb), 0.72);
+      background: rgba(22, 15, 38, 0.78);
+      box-shadow: 0 0 20px rgba(var(--cl-accent-rgb), 0.28);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .tw-nav-arrow:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .tw-nav-arrow.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ─── Apex Name, Subtitle & Enter Cue ─── */
+    .tw-hero-meta {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 115;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.22rem;
+      width: min(88vw, 540px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .tw-hero-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.05rem, 2.35vh, 1.65rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cl-accent-bright);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 22px rgba(var(--cl-accent-rgb), 0.30);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tw-hero-name.is-switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .tw-hero-name:empty {
+      display: none;
+    }
+
+    .tw-hero-subtitle {
+      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.88rem, 1.85vh, 1.15rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(var(--cl-accent-rgb), 0.92);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tw-hero-subtitle.is-switching {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    .tw-hero-subtitle:empty {
+      display: none;
+    }
+
+    .tw-enter-cue {
+      margin-top: 0.12rem;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.6rem, 1.1vh, 0.72rem);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(var(--cl-accent-rgb), 0.68);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .tw-stage.is-card-hovered .tw-enter-cue:not(.is-blocked),
+    .tw-stage:has(.tw-wheel-slot.is-active .tw-card:focus-visible) .tw-enter-cue:not(.is-blocked) {
+      color: var(--cl-accent-bright);
+    }
+
+    .tw-enter-cue.is-blocked {
+      color: rgba(245, 185, 66, 0.88);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tw-wheel-ambient-cw,
+      .tw-wheel-ambient-ccw,
+      .tw-mote,
+      .tw-hero-aura,
+      .tw-card {
+        animation: none !important;
+      }
+      .tw-card-tilt,
+      .tw-wheel-outer-spin,
+      .tw-hero-name,
+      .tw-hero-subtitle {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Celestial Wheel of Fortune backdrop (hidden when custom bg is active) -->
+  <div class="tw-backdrop" aria-hidden="true"></div>
+
+  <div class="tw-zodiac-wrap" aria-hidden="true">
+    <svg class="tw-zodiac-svg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="twAccentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--cl-accent-bright)" stop-opacity="0.92" />
+          <stop offset="50%" stop-color="var(--cl-accent)" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="var(--cl-accent-bright)" stop-opacity="0.92" />
+        </linearGradient>
+      </defs>
+
+      <!-- Outer Fortune Wheel ring synced to wheel rotation -->
+      <g class="tw-wheel-outer-spin" id="tw-wheel-outer-spin" stroke="url(#twAccentGrad)" fill="none">
+        <circle cx="400" cy="400" r="384" stroke-width="1" stroke-dasharray="3 9" stroke-opacity="0.65" />
+        <circle cx="400" cy="400" r="364" stroke-width="1.4" stroke-opacity="0.82" />
+        <circle cx="400" cy="400" r="336" stroke-width="0.9" stroke-opacity="0.62" />
+        <circle cx="400" cy="400" r="318" stroke-width="0.7" stroke-dasharray="2 12" stroke-opacity="0.55" />
+
+        <!-- 12 zodiac divisions & spokes -->
+        <g id="tw-zodiac-spokes" stroke-opacity="0.48"></g>
+      </g>
+
+      <!-- Inner slowly rotating astrolabe geometry -->
+      <g class="tw-wheel-ambient-cw" stroke="url(#twAccentGrad)" fill="none">
+        <circle cx="400" cy="400" r="246" stroke-width="1" stroke-opacity="0.68" />
+        <polygon points="400,154 613,523 187,523" stroke-width="0.85" stroke-opacity="0.45" />
+        <polygon points="400,646 187,277 613,277" stroke-width="0.85" stroke-opacity="0.45" />
+      </g>
+
+      <g class="tw-wheel-ambient-ccw" stroke="url(#twAccentGrad)" fill="none">
+        <circle cx="400" cy="400" r="184" stroke-width="0.85" stroke-dasharray="8 8" stroke-opacity="0.58" />
+        <circle cx="400" cy="400" r="118" stroke-width="0.9" stroke-opacity="0.48" />
+        <line x1="400" y1="154" x2="400" y2="646" stroke-width="0.6" stroke-opacity="0.35" />
+        <line x1="154" y1="400" x2="646" y2="400" stroke-width="0.6" stroke-opacity="0.35" />
+        <circle cx="400" cy="216" r="3.5" fill="var(--cl-accent-bright)" fill-opacity="0.65" stroke="none" />
+        <circle cx="400" cy="584" r="3.5" fill="var(--cl-accent-bright)" fill-opacity="0.65" stroke="none" />
+        <circle cx="216" cy="400" r="3.5" fill="var(--cl-accent-bright)" fill-opacity="0.65" stroke="none" />
+        <circle cx="584" cy="400" r="3.5" fill="var(--cl-accent-bright)" fill-opacity="0.65" stroke="none" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Rising golden dust motes (hidden when custom bg is active) -->
+  <div class="tw-motes" id="tw-motes" aria-hidden="true"></div>
+
+  <!-- Main Arcana Wheel UI -->
+  <main class="tw-stage" id="tw-stage" aria-label="Arcana Wheel character selection">
+    <div class="tw-wheel-orbit-ring" id="tw-wheel-orbit-ring" aria-hidden="true"></div>
+    <div class="tw-wheel-cards" id="tw-wheel-cards"></div>
+
+    <button type="button" class="tw-nav-arrow prev" id="tw-prev" aria-label="Previous character">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+    </button>
+    <button type="button" class="tw-nav-arrow next" id="tw-next" aria-label="Next character">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+    </button>
+
+    <div class="tw-hero-meta" id="tw-hero-meta">
+      <h1 class="tw-hero-name" id="tw-hero-name"></h1>
+      <p class="tw-hero-subtitle" id="tw-hero-subtitle"></p>
+      <p class="tw-enter-cue" id="tw-enter-cue">Click card to enter</p>
+    </div>
+  </main>
+
+  <div id="cl-status">Loading&hellip;</div>
+
+  <script src="/modules/custom-login/assets/screens/shared.js"></script>
+  <script>
+    try { history.replaceState(null, '', 'index.html'); } catch (_) {}
+
+    const DEFAULT_AR = 2 / 3;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    /**
+     * Clamps a natural image aspect ratio to the supported tarot range [0.50, 0.80].
+     * @param {number} naturalWidth
+     * @param {number} naturalHeight
+     * @returns {number}
+     */
+    function clampTarotAspectRatio(naturalWidth, naturalHeight) {
+      if (!naturalWidth || !naturalHeight) return DEFAULT_AR;
+      return Math.min(0.80, Math.max(0.50, naturalWidth / naturalHeight));
+    }
+
+    /**
+     * Resolves the visible display name for an entry respecting both global showNames
+     * and per-entry entry.showName ('none' | 'user' | 'actor' | default).
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @returns {string}
+     */
+    function resolveEntryName(entry, showNames) {
+      if (!showNames) return '';
+      switch (entry.showName) {
+        case 'none':  return '';
+        case 'user':  return entry.userName || displayName(entry);
+        case 'actor': return entry.characterName || entry.userName || displayName(entry);
+        default:      return displayName(entry);
+      }
+    }
+
+    /**
+     * Resolves the visible subtitle for an entry.
+     * Hidden when empty, global showNames is off, or entry.showName === 'none'.
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @returns {string}
+     */
+    function resolveEntrySubtitle(entry, showNames) {
+      if (!showNames || entry.showName === 'none') return '';
+      return String(entry.subtitle || '').trim();
+    }
+
+    /**
+     * Populates the 12 zodiac spokes and tick marks inside the fortune wheel SVG.
+     */
+    function buildZodiacSpokes() {
+      const group = document.getElementById('tw-zodiac-spokes');
+      if (!group) return;
+      for (let i = 0; i < 36; i++) {
+        const angle = (i * 10) * Math.PI / 180;
+        const isMajor = i % 3 === 0;
+        const rInner = isMajor ? 246 : 336;
+        const rOuter = isMajor ? 364 : 352;
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', (400 + rInner * Math.sin(angle)).toFixed(2));
+        line.setAttribute('y1', (400 - rInner * Math.cos(angle)).toFixed(2));
+        line.setAttribute('x2', (400 + rOuter * Math.sin(angle)).toFixed(2));
+        line.setAttribute('y2', (400 - rOuter * Math.cos(angle)).toFixed(2));
+        line.setAttribute('stroke-width', isMajor ? '1' : '0.6');
+        group.appendChild(line);
+
+        if (isMajor) {
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', (400 + 350 * Math.sin(angle)).toFixed(2));
+          dot.setAttribute('cy', (400 - 350 * Math.cos(angle)).toFixed(2));
+          dot.setAttribute('r', i % 9 === 0 ? '4' : '2.4');
+          dot.setAttribute('fill', 'var(--cl-accent-bright)');
+          dot.setAttribute('fill-opacity', '0.7');
+          dot.setAttribute('stroke', 'none');
+          group.appendChild(dot);
+        }
+      }
+    }
+
+    /**
+     * Populates rising golden dust motes in the default backdrop.
+     */
+    function buildDustMotes() {
+      const container = document.getElementById('tw-motes');
+      if (!container) return;
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const mote = document.createElement('div');
+        mote.className = 'tw-mote';
+        const size  = (1.5 + Math.random() * 3).toFixed(2);
+        const dur   = (10 + Math.random() * 14).toFixed(2);
+        const del   = (-(Math.random() * 24)).toFixed(2);
+        const drift = ((Math.random() - 0.5) * 64).toFixed(1);
+        const alpha = (0.22 + Math.random() * 0.45).toFixed(2);
+
+        mote.style.left   = (Math.random() * 100).toFixed(2) + '%';
+        mote.style.width  = size + 'px';
+        mote.style.height = size + 'px';
+        mote.style.setProperty('--dur', dur + 's');
+        mote.style.setProperty('--del', del + 's');
+        mote.style.setProperty('--drift', drift + 'px');
+        mote.style.setProperty('--alpha', alpha);
+        container.appendChild(mote);
+      }
+    }
+
+    /**
+     * Checks whether the shared password dialog is currently open.
+     * @returns {boolean}
+     */
+    function isPasswordDialogOpen() {
+      const dlg = document.getElementById('cl-pw-dialog');
+      return Boolean(dlg && !dlg.hasAttribute('hidden'));
+    }
+
+    /**
+     * Returns positive modulo in [0, n).
+     * @param {number} a
+     * @param {number} n
+     * @returns {number}
+     */
+    function posMod(a, n) {
+      return ((a % n) + n) % n;
+    }
+
+    /**
+     * Returns shortest signed modular difference (b - a) in (-n/2, +n/2].
+     * @param {number} a
+     * @param {number} b
+     * @param {number} n
+     * @returns {number}
+     */
+    function signedModDiff(a, b, n) {
+      let d = posMod(b - a, n);
+      if (d > n / 2) d -= n;
+      return d;
+    }
+
+    /**
+     * Builds the Arcana Wheel layout: orbital card ring, apex 3D tilt & foil,
+     * wheel/drag/arrow/keyboard navigation, subtitles, occupied badges, and ritual login.
+     * @param {object[]} entries
+     * @param {object} appearance
+     * @param {boolean} showNames
+     * @param {object} soundCfg
+     */
+    function buildTarotWheelLayout(entries, appearance, showNames, soundCfg) {
+      const stage        = document.getElementById('tw-stage');
+      const orbitRing    = document.getElementById('tw-wheel-orbit-ring');
+      const wheelCardsEl = document.getElementById('tw-wheel-cards');
+      const prevBtn      = document.getElementById('tw-prev');
+      const nextBtn      = document.getElementById('tw-next');
+      const heroMeta     = document.getElementById('tw-hero-meta');
+      const heroNameEl   = document.getElementById('tw-hero-name');
+      const heroSubEl    = document.getElementById('tw-hero-subtitle');
+      const heroEnterCue = document.getElementById('tw-enter-cue');
+
+      const count = entries.length;
+      const cardBackUrl = appearance.cardBackUrl || '';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      let activeIndex     = 0;
+      let currentWheelPos = 0;
+      let targetWheelPos  = 0;
+      let animStartPos    = 0;
+      let animStartTime   = 0;
+      let animRafId       = null;
+      let isLoggingIn     = false;
+      let suppressClickUntil = 0;
+      let lastWheelNavAt  = 0;
+      let wheelDeltaAccum = 0;
+      let nameTimer       = null;
+
+      if (count <= 1) {
+        prevBtn.classList.add('is-hidden');
+        nextBtn.classList.add('is-hidden');
+      }
+
+      const slots = [];
+
+      function playHoverFor(entry) {
+        if (soundCfg.hoverSoundEnabled === false) return;
+        const hoverSrc = entry.hoverSound || soundCfg.hoverSound || 'modules/custom-login/assets/sfx/hover.mp3';
+        try {
+          const audio = new Audio(toAbsolute(hoverSrc));
+          audio.volume = 0.6;
+          audio.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      // Compute responsive Wheel of Fortune geometry from current viewport
+      let metrics = null;
+      function computeMetrics() {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const activeSlot = slots[activeIndex];
+        const activeAr = activeSlot ? activeSlot.ar : DEFAULT_AR;
+
+        let apexH = Math.min(430, Math.max(230, H * 0.46));
+        if (W <= 640) {
+          apexH = Math.min(apexH, (W - 120) / activeAr);
+        }
+        const apexW = apexH * activeAr;
+        const metaH = Math.max(66, heroMeta.offsetHeight || 72);
+
+        const isSingle = count === 1;
+        const apexTop = isSingle
+          ? Math.max(20, (H - apexH - metaH - 18) * 0.44)
+          : Math.max(12, Math.min(34, H * 0.032));
+        const apexCenterY = apexTop + apexH / 2;
+        const metaTop = apexTop + apexH + Math.max(10, Math.min(18, H * 0.018));
+        const metaBottom = metaTop + metaH;
+
+        const countScaleFactor = count > 8 ? Math.max(0.56, Math.min(1, 9.5 / count)) : 1;
+        const baseSideScale = (W < 640 ? 0.31 : (W < 960 ? 0.37 : 0.43)) * countScaleFactor;
+        const minSideScale = baseSideScale * 0.72;
+        const botCardHalfH = (apexH * minSideScale) / 2;
+
+        const bottomPad = Math.max(14, H * 0.022);
+        const maxBotCenterY = H - bottomPad - botCardHalfH;
+        const ry = isSingle
+          ? Math.min(H * 0.28, 220)
+          : Math.max(130, (maxBotCenterY - apexCenterY) / 2);
+        const cy = apexCenterY + ry;
+        const cx = W / 2;
+
+        const maxRx = Math.max(140, W / 2 - (apexW * baseSideScale) / 2 - 18);
+        const rx = isSingle
+          ? Math.min(maxRx, ry * 1.35)
+          : Math.min(maxRx, Math.max(ry * 1.15, Math.min(W * 0.40, ry * 1.85)));
+
+        // Reserve angular sanctuary around the apex card + navigation arrows
+        const arrowSize = Math.min(48, Math.max(36, W * 0.036));
+        const arrowGap = W < 640 ? 12 : Math.min(34, Math.max(16, W * 0.022));
+        const sideHalfW = (apexW * baseSideScale) / 2;
+        const arrowOuterHalf = apexW / 2 + arrowGap + arrowSize;
+
+        let alphaClearDeg;
+        if (count <= 1) {
+          alphaClearDeg = 0;
+        } else if (count === 2) {
+          alphaClearDeg = 180;
+        } else {
+          const neededX = arrowOuterHalf + sideHalfW + 14;
+          if (neededX < rx * 0.90) {
+            const minAngle = Math.asin(Math.min(0.95, neededX / rx)) * (180 / Math.PI);
+            const naturalStep = 360 / count;
+            alphaClearDeg = Math.max(minAngle, Math.min(115, naturalStep));
+          } else {
+            // Narrow portrait viewport: place surrounding cards along the lower wheel arc below meta
+            const sideHalfH = (apexH * baseSideScale) / 2;
+            const minSideY = metaBottom + sideHalfH + 10;
+            const cosTarget = Math.max(-0.85, Math.min(-0.12, (cy - minSideY) / ry));
+            alphaClearDeg = Math.max(100, Math.min(132, (Math.acos(cosTarget) * 180) / Math.PI));
+          }
+        }
+
+        metrics = {
+          W, H, cx, cy, rx, ry,
+          apexH, apexW, apexTop, apexCenterY, metaTop,
+          arrowOffsetX: apexW / 2 + arrowGap + arrowSize / 2,
+          baseSideScale, minSideScale, alphaClearDeg
+        };
+
+        // Sync backdrop wheel SVG & orbital ring track
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--wheel-cx', cx.toFixed(1) + 'px');
+        rootStyle.setProperty('--wheel-cy', cy.toFixed(1) + 'px');
+        const svgSize = Math.min(ry * 2.35, W * 0.92, H * 0.92);
+        rootStyle.setProperty('--wheel-svg-size', Math.max(320, svgSize).toFixed(1) + 'px');
+
+        orbitRing.style.left = cx.toFixed(1) + 'px';
+        orbitRing.style.top = cy.toFixed(1) + 'px';
+        orbitRing.style.width = (rx * 2).toFixed(1) + 'px';
+        orbitRing.style.height = (ry * 2).toFixed(1) + 'px';
+
+        prevBtn.style.left = (cx - metrics.arrowOffsetX).toFixed(1) + 'px';
+        prevBtn.style.top = apexCenterY.toFixed(1) + 'px';
+        nextBtn.style.left = (cx + metrics.arrowOffsetX).toFixed(1) + 'px';
+        nextBtn.style.top = apexCenterY.toFixed(1) + 'px';
+
+        heroMeta.style.top = metaTop.toFixed(1) + 'px';
+      }
+
+      /**
+       * Computes wheel position, scale, tilt, opacity, and z-index for a signed delta.
+       * @param {number} delta
+       */
+      function computeSlotPose(delta) {
+        const absD = Math.abs(delta);
+        const sign = delta < 0 ? -1 : 1;
+        const { cx, cy, rx, ry, baseSideScale, minSideScale, alphaClearDeg } = metrics;
+
+        if (count <= 1 || absD < 0.0005) {
+          return {
+            x: cx,
+            y: cy - ry,
+            scale: 1,
+            tilt: 0,
+            opacity: 1,
+            zIndex: 110
+          };
+        }
+
+        const halfN = count / 2;
+        let thetaDeg;
+        if (count === 2) {
+          thetaDeg = sign * Math.min(180, absD * 180);
+        } else if (absD <= 1) {
+          thetaDeg = sign * (alphaClearDeg * absD);
+        } else {
+          const t = Math.min(1, (absD - 1) / Math.max(1, halfN - 1));
+          thetaDeg = sign * (alphaClearDeg + (180 - alphaClearDeg) * t);
+        }
+
+        const rad = (thetaDeg * Math.PI) / 180;
+        const x = cx + rx * Math.sin(rad);
+        const y = cy - ry * Math.cos(rad);
+
+        let scale;
+        if (absD <= 1) {
+          const ease = absD * absD * (3 - 2 * absD);
+          scale = 1 - (1 - baseSideScale) * ease;
+        } else {
+          const t = Math.min(1, (absD - 1) / Math.max(1, halfN - 1));
+          scale = baseSideScale - (baseSideScale - minSideScale) * t;
+        }
+
+        const tilt = Math.sin(rad) * 16;
+        const opacity = absD < 0.15
+          ? 1
+          : Math.max(0.60, 0.90 - ((absD - 0.15) / Math.max(1, halfN)) * 0.28);
+        const zIndex = Math.round(100 - absD * 12);
+
+        return { x, y, scale, tilt, opacity, zIndex };
+      }
+
+      function renderWheelFrame() {
+        if (!metrics) computeMetrics();
+
+        const stepAngle = count > 1 ? 360 / Math.max(count, 6) : 0;
+        document.documentElement.style.setProperty(
+          '--wheel-spin',
+          (-currentWheelPos * stepAngle).toFixed(2) + 'deg'
+        );
+
+        for (let i = 0; i < count; i++) {
+          const slot = slots[i];
+          const delta = count <= 1 ? 0 : signedModDiff(currentWheelPos, i, count);
+          const pose = computeSlotPose(delta);
+
+          slot.slotEl.style.transform =
+            'translate3d(' + pose.x.toFixed(2) + 'px, ' + pose.y.toFixed(2) + 'px, 0) ' +
+            'translate(-50%, -50%) ' +
+            'rotate(' + pose.tilt.toFixed(2) + 'deg) ' +
+            'scale(' + pose.scale.toFixed(4) + ')';
+          slot.slotEl.style.opacity = pose.opacity.toFixed(3);
+          slot.slotEl.style.zIndex = String(pose.zIndex);
+        }
+      }
+
+      function updateMetaDisplay(entry, instant) {
+        const visibleName = resolveEntryName(entry, showNames);
+        const visibleSub = resolveEntrySubtitle(entry, showNames);
+
+        if (nameTimer) {
+          clearTimeout(nameTimer);
+          nameTimer = null;
+        }
+
+        const applyText = () => {
+          heroNameEl.textContent = visibleName;
+          heroSubEl.textContent = visibleSub;
+          heroNameEl.classList.remove('is-switching');
+          heroSubEl.classList.remove('is-switching');
+        };
+
+        if (instant || reducedMotion.matches) {
+          applyText();
+          return;
+        }
+
+        heroNameEl.classList.add('is-switching');
+        heroSubEl.classList.add('is-switching');
+        nameTimer = setTimeout(applyText, 120);
+      }
+
+      function updateOccupiedUI() {
+        slots.forEach((slot) => {
+          const occupied = isUserActive(slot.entry.userId);
+          slot.cardEl.classList.toggle('is-occupied', occupied);
+          if (occupied) {
+            slot.cardEl.setAttribute('aria-disabled', 'true');
+            slot.tiltEl.classList.remove('is-tilting');
+            slot.tiltEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            if (!slot.cardEl.querySelector(':scope > .cl-occupied-badge')) {
+              const badge = document.createElement('span');
+              badge.className = 'cl-occupied-badge';
+              badge.innerHTML = '<span class="cl-occupied-dot" aria-hidden="true"></span>ONLINE';
+              slot.cardEl.appendChild(badge);
+            }
+          } else {
+            slot.cardEl.removeAttribute('aria-disabled');
+            slot.cardEl.querySelector(':scope > .cl-occupied-badge')?.remove();
+          }
+        });
+
+        const activeEntry = entries[activeIndex];
+        const activeOccupied = Boolean(activeEntry && isUserActive(activeEntry.userId));
+        if (activeOccupied) {
+          heroEnterCue.textContent = 'ONLINE \u2022 BLOCKED';
+          heroEnterCue.classList.add('is-blocked');
+        } else {
+          heroEnterCue.textContent = 'Click card to enter';
+          heroEnterCue.classList.remove('is-blocked');
+        }
+      }
+
+      function setActiveSlotClasses() {
+        slots.forEach((slot, i) => {
+          const isAct = i === activeIndex;
+          slot.slotEl.classList.toggle('is-active', isAct);
+          slot.cardEl.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          if (!isAct) {
+            slot.tiltEl.classList.remove('is-tilting');
+            slot.tiltEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+          }
+        });
+      }
+
+      function animateWheelToTarget() {
+        if (animRafId) {
+          cancelAnimationFrame(animRafId);
+          animRafId = null;
+        }
+
+        if (reducedMotion.matches || Math.abs(targetWheelPos - currentWheelPos) < 0.001) {
+          currentWheelPos = targetWheelPos;
+          renderWheelFrame();
+          return;
+        }
+
+        animStartPos = currentWheelPos;
+        animStartTime = performance.now();
+        const duration = 480;
+
+        const tick = (now) => {
+          const elapsed = now - animStartTime;
+          const t = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          currentWheelPos = animStartPos + (targetWheelPos - animStartPos) * eased;
+          renderWheelFrame();
+
+          if (t < 1) {
+            animRafId = requestAnimationFrame(tick);
+          } else {
+            currentWheelPos = targetWheelPos;
+            animRafId = null;
+            renderWheelFrame();
+          }
+        };
+
+        animRafId = requestAnimationFrame(tick);
+      }
+
+      function spinTo(index, options) {
+        if (!count) return;
+        const opts = options || {};
+        const targetIdx = posMod(index, count);
+        if (targetIdx === activeIndex && !opts.force) {
+          animateWheelToTarget();
+          return;
+        }
+
+        const baseRounded = Math.round(targetWheelPos);
+        const currentMod = posMod(baseRounded, count);
+        const delta = signedModDiff(currentMod, targetIdx, count);
+        targetWheelPos = baseRounded + delta;
+        activeIndex = targetIdx;
+
+        if (opts.playHover) {
+          playHoverFor(entries[activeIndex]);
+        }
+
+        setActiveSlotClasses();
+        computeMetrics();
+        updateMetaDisplay(entries[activeIndex], Boolean(opts.instant));
+        updateOccupiedUI();
+
+        if (opts.instant) {
+          currentWheelPos = targetWheelPos;
+          renderWheelFrame();
+        } else {
+          animateWheelToTarget();
+        }
+      }
+
+      function spinBy(step, options) {
+        if (count <= 1) return;
+        const opts = options || {};
+        targetWheelPos = Math.round(targetWheelPos) + step;
+        activeIndex = posMod(targetWheelPos, count);
+
+        if (opts.playHover) {
+          playHoverFor(entries[activeIndex]);
+        }
+
+        setActiveSlotClasses();
+        computeMetrics();
+        updateMetaDisplay(entries[activeIndex], false);
+        updateOccupiedUI();
+        animateWheelToTarget();
+      }
+
+      function loginEntry(entry) {
+        if (!entry || isLoggingIn) return;
+        if (isUserActive(entry.userId)) {
+          updateOccupiedUI();
+          showBlockedNotice();
+          return;
+        }
+
+        const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
+
+        const doLogin = async (pw) => {
+          if (isLoggingIn) return;
+          isLoggingIn = true;
+          try {
+            if (soundCfg.joinSoundEnabled !== false) {
+              const joinAudio = new Audio(toAbsolute(joinSrc));
+              joinAudio.volume = 0.8;
+              try { joinAudio.currentTime = 0; } catch (_) {}
+              joinAudio.play().catch(() => {});
+              await new Promise((resolve) => {
+                joinAudio.addEventListener('ended', resolve, { once: true });
+                joinAudio.addEventListener('error', resolve, { once: true });
+                setTimeout(resolve, 1500);
+              });
+            }
+            const activeSlot = slots[activeIndex];
+            const heroCardEl = activeSlot ? activeSlot.cardEl : null;
+            const visibleName = resolveEntryName(entry, showNames);
+            await playRitualEntry(heroCardEl, entry, visibleName);
+            await loginAs(entry.userId, pw);
+          } finally {
+            isLoggingIn = false;
+          }
+        };
+
+        if (entry.requirePassword) {
+          showPasswordDialog(doLogin);
+        } else {
+          doLogin('');
+        }
+      }
+
+      // Build all tarot wheel slots
+      entries.forEach((entry, idx) => {
+        const visibleName = resolveEntryName(entry, showNames);
+        const accessibleName = visibleName || displayName(entry);
+
+        const slotEl = document.createElement('div');
+        slotEl.className = 'tw-wheel-slot';
+
+        const perspEl = document.createElement('div');
+        perspEl.className = 'tw-card-perspective';
+
+        const auraEl = document.createElement('div');
+        auraEl.className = 'tw-hero-aura';
+        auraEl.setAttribute('aria-hidden', 'true');
+
+        const tiltEl = document.createElement('div');
+        tiltEl.className = 'tw-card-tilt';
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'tw-card';
+        cardEl.setAttribute('role', 'button');
+        cardEl.setAttribute('tabindex', '0');
+        cardEl.setAttribute('aria-label', 'Enter as ' + accessibleName);
+        cardEl.style.setProperty('--card-ar', DEFAULT_AR.toFixed(4));
+
+        const faceEl = document.createElement('div');
+        faceEl.className = 'tw-card-face';
+
+        const foilEl = document.createElement('div');
+        foilEl.className = 'tw-card-foil';
+        foilEl.setAttribute('aria-hidden', 'true');
+
+        const slotRecord = {
+          entry,
+          idx,
+          ar: DEFAULT_AR,
+          slotEl,
+          perspEl,
+          tiltEl,
+          cardEl,
+          faceEl,
+          foilEl
+        };
+
+        if (entry.imageUrl) {
+          const img = document.createElement('img');
+          img.className = 'tw-card-img';
+          img.alt = accessibleName;
+          img.draggable = false;
+
+          const applyRatio = () => {
+            const ar = clampTarotAspectRatio(img.naturalWidth, img.naturalHeight);
+            slotRecord.ar = ar;
+            cardEl.style.setProperty('--card-ar', ar.toFixed(4));
+            if (idx === activeIndex) {
+              computeMetrics();
+              renderWheelFrame();
+            }
+          };
+
+          img.addEventListener('load', applyRatio, { once: true });
+          img.addEventListener('error', () => {
+            slotRecord.ar = DEFAULT_AR;
+            cardEl.style.setProperty('--card-ar', DEFAULT_AR.toFixed(4));
+            faceEl.innerHTML = '';
+            renderCardBackOrPlaceholder(faceEl, visibleName, cardBackUrl);
+            if (idx === activeIndex) {
+              computeMetrics();
+              renderWheelFrame();
+            }
+          }, { once: true });
+
+          img.src = toAbsolute(entry.imageUrl);
+          faceEl.appendChild(img);
+
+          if (img.complete && img.naturalWidth > 0) {
+            applyRatio();
+          }
+        } else {
+          renderCardBackOrPlaceholder(faceEl, visibleName, cardBackUrl);
+        }
+
+        cardEl.appendChild(faceEl);
+        cardEl.appendChild(foilEl);
+        tiltEl.appendChild(cardEl);
+        perspEl.appendChild(auraEl);
+        perspEl.appendChild(tiltEl);
+        slotEl.appendChild(perspEl);
+        wheelCardsEl.appendChild(slotEl);
+
+        // 3D pointer-tracking tilt & foil shimmer on stationary perspective wrapper (apex card)
+        perspEl.addEventListener('pointerenter', () => {
+          if (idx !== activeIndex) return;
+          tiltEl.classList.add('is-tilting');
+          stage.classList.add('is-card-hovered');
+        });
+
+        perspEl.addEventListener('pointermove', (e) => {
+          if (idx !== activeIndex || e.pointerType === 'touch') return;
+          if (isUserActive(entry.userId)) return;
+          const rect = perspEl.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+
+          const rotX = (-ny * 9).toFixed(2);
+          const rotY = (nx * 11).toFixed(2);
+          tiltEl.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+
+          foilEl.style.setProperty('--mx', ((nx + 1) * 50).toFixed(1) + '%');
+          foilEl.style.setProperty('--my', ((ny + 1) * 50).toFixed(1) + '%');
+          foilEl.style.setProperty('--fx', (50 + nx * 28).toFixed(1) + '%');
+          foilEl.style.setProperty('--fy', (50 + ny * 28).toFixed(1) + '%');
+          foilEl.style.setProperty('--foil-angle', (125 + nx * 18).toFixed(1) + 'deg');
+        });
+
+        perspEl.addEventListener('pointerleave', () => {
+          tiltEl.classList.remove('is-tilting');
+          if (idx === activeIndex) stage.classList.remove('is-card-hovered');
+          tiltEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        // Clicking a side card rotates it to apex; clicking apex card logs in
+        cardEl.addEventListener('click', () => {
+          if (performance.now() < suppressClickUntil) return;
+          if (idx !== activeIndex) {
+            spinTo(idx, { playHover: true });
+          } else {
+            loginEntry(entry);
+          }
+        });
+
+        slots.push(slotRecord);
+      });
+
+      // Left / Right arrow buttons
+      prevBtn.addEventListener('click', () => spinBy(-1, { playHover: true }));
+      nextBtn.addEventListener('click', () => spinBy(1, { playHover: true }));
+
+      // Mouse wheel rotation
+      stage.addEventListener('wheel', (e) => {
+        if (count <= 1 || isPasswordDialogOpen()) return;
+        const primary = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!primary) return;
+        e.preventDefault();
+
+        const now = performance.now();
+        if (now - lastWheelNavAt < 150) return;
+
+        wheelDeltaAccum += primary;
+        if (Math.abs(wheelDeltaAccum) >= 28) {
+          const step = wheelDeltaAccum > 0 ? 1 : -1;
+          wheelDeltaAccum = 0;
+          lastWheelNavAt = now;
+          spinBy(step, { playHover: true });
+        }
+      }, { passive: false });
+
+      // Horizontal drag / swipe on the wheel
+      let dragState = null;
+      stage.addEventListener('pointerdown', (e) => {
+        if (count <= 1 || isPasswordDialogOpen()) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target && e.target.closest && e.target.closest('.tw-nav-arrow, #cl-music-toggle, #cl-pw-dialog')) return;
+
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          startPos: currentWheelPos,
+          lastX: e.clientX,
+          lastTime: performance.now(),
+          velocityX: 0,
+          active: false
+        };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+
+        if (!dragState.active) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+            dragState.active = true;
+            if (animRafId) {
+              cancelAnimationFrame(animRafId);
+              animRafId = null;
+            }
+            stage.classList.add('is-dragging');
+          } else {
+            return;
+          }
+        }
+
+        const now = performance.now();
+        const dt = Math.max(8, now - dragState.lastTime);
+        dragState.velocityX = (e.clientX - dragState.lastX) / dt;
+        dragState.lastX = e.clientX;
+        dragState.lastTime = now;
+
+        const pxPerStep = Math.max(95, Math.min(180, window.innerWidth * 0.16));
+        currentWheelPos = dragState.startPos - dx / pxPerStep;
+        targetWheelPos = currentWheelPos;
+        renderWheelFrame();
+
+        const nearest = posMod(Math.round(currentWheelPos), count);
+        if (nearest !== activeIndex) {
+          activeIndex = nearest;
+          setActiveSlotClasses();
+          updateMetaDisplay(entries[activeIndex], true);
+          updateOccupiedUI();
+        }
+      });
+
+      function endDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const wasActive = dragState.active;
+        const vx = dragState.velocityX;
+        dragState = null;
+        stage.classList.remove('is-dragging');
+
+        if (!wasActive) return;
+
+        suppressClickUntil = performance.now() + 180;
+        let snapped = Math.round(currentWheelPos);
+        if (Math.abs(vx) > 0.45) {
+          snapped += vx < 0 ? 1 : -1;
+        }
+        targetWheelPos = snapped;
+        const nextIdx = posMod(snapped, count);
+        if (nextIdx !== activeIndex) {
+          playHoverFor(entries[nextIdx]);
+        }
+        activeIndex = nextIdx;
+        setActiveSlotClasses();
+        computeMetrics();
+        updateMetaDisplay(entries[activeIndex], false);
+        updateOccupiedUI();
+        animateWheelToTarget();
+      }
+
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (isPasswordDialogOpen()) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          spinBy(-1, { playHover: true });
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          spinBy(1, { playHover: true });
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          const target = e.target;
+          if (target && target.closest) {
+            if (target.closest('.tw-nav-arrow, #cl-music-toggle')) return;
+            const focusedSlot = target.closest('.tw-wheel-slot');
+            if (focusedSlot) {
+              const slotObj = slots.find(s => s.slotEl === focusedSlot);
+              if (slotObj && slotObj.idx !== activeIndex) {
+                e.preventDefault();
+                spinTo(slotObj.idx, { playHover: true });
+                return;
+              }
+            }
+          }
+          e.preventDefault();
+          if (activeIndex >= 0) {
+            loginEntry(entries[activeIndex]);
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        computeMetrics();
+        renderWheelFrame();
+      });
+
+      // Start on first non-occupied player
+      const firstAvailableIdx = entries.findIndex(e => !isUserActive(e.userId));
+      const initialIdx = firstAvailableIdx >= 0 ? firstAvailableIdx : 0;
+      activeIndex = initialIdx;
+      currentWheelPos = initialIdx;
+      targetWheelPos = initialIdx;
+
+      spinTo(initialIdx, { instant: true, force: true });
+      startActiveUserPolling(() => updateOccupiedUI());
+    }
+
+    async function init() {
+      injectSharedStyles();
+      const statusEl = document.getElementById('cl-status');
+      const jsonPath = await resolveJsonPath();
+      if (!jsonPath) { await showNoWorldPage(); return; }
+
+      const res = await fetch(jsonPath, { cache: 'no-cache' });
+      if (res.status === 404) { await showNoWorldPage(); return; }
+      if (!res.ok) {
+        statusEl.textContent = 'Could not load player list (' + res.status + ').';
+        return;
+      }
+
+      const raw        = await res.json();
+      const entries    = Array.isArray(raw) ? raw : (raw.entries    ?? []);
+      const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
+      const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
+
+      applyTarotTheme(appearance.tarotTheme || 'amethyst');
+      applyTarotOccupiedStyle(appearance.tarotOccupiedStyle || 'dimmed');
+
+      if (appearance.backgroundUrl) {
+        document.body.classList.add('has-custom-bg');
+        applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
+      } else {
+        buildZodiacSpokes();
+        buildDustMotes();
+      }
+
+      const faviconLink = document.createElement('link');
+      faviconLink.rel  = 'shortcut icon';
+      faviconLink.href = toAbsolute(appearance.faviconUrl || 'modules/custom-login/assets/screens/favicon.ico');
+      document.head.appendChild(faviconLink);
+
+      document.title = appearance.screenTitle || 'Welcome';
+
+      initAmbientMusic(soundCfg);
+
+      const valid = entries.filter(e => e.userId);
+      if (!valid.length) {
+        statusEl.textContent = 'No players configured yet. Ask your GM to set up the welcome page.';
+        return;
+      }
+
+      const showNames = (appearance.showNames ?? 'yes') !== 'no';
+      statusEl.remove();
+
+      document.body.classList.add('layout-tarot-wheel');
+      await fetchActiveUserIds({ force: true });
+      buildTarotWheelLayout(valid, appearance, showNames, soundCfg);
+    }
+
+    init();
+  </script>
+</body>
+</html>

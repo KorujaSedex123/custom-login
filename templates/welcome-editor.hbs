@@ -49,6 +49,13 @@
         <option value="none"  {{#if (eq showName "none")}}selected{{/if}}>None</option>
       </select>
 
+      {{!-- Per-entry Tarot Arcana / Subtitle --}}
+      <input type="text"
+             class="cl-subtitle-input"
+             value="{{subtitle}}"
+             placeholder="Arcana / Subtitle (optional)"
+             title="Optional Tarot arcana or subtitle shown below the name" />
+
       {{!-- Per-user Hover Sound --}}
       <button type="button"
               class="cl-btn cl-btn--sound {{#if hoverSound}}cl-btn--sound-active{{/if}}"

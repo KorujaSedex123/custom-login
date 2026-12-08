@@ -55,6 +55,42 @@
     </div>
   </section>
 
+  <section class="cl-section">
+    <h3 class="cl-section-title"><i class="fas fa-music"></i> Ambient Music</h3>
+    <p class="cl-hint">Optional looping background music on the welcome page (starts after first user interaction, with a mute toggle button).</p>
+    <label class="cl-toggle-label">
+      <input type="checkbox"
+             class="cl-sound-toggle"
+             name="ambientMusicEnabled"
+             {{#if ambientMusicEnabled}}checked{{/if}} />
+      <span class="cl-toggle-track">
+        <span class="cl-toggle-thumb"></span>
+      </span>
+      <span class="cl-toggle-text">{{#if ambientMusicEnabled}}Enabled{{else}}Disabled{{/if}}</span>
+    </label>
+    <div class="cl-sound-row">
+      <input type="text"
+             class="cl-text-input cl-ambient-music-url"
+             name="ambientMusic"
+             value="{{ambientMusic}}"
+             placeholder="path/to/ambient-theme.mp3" />
+      <button type="button" class="cl-btn cl-btn--ghost" data-action="pickAmbientMusic">
+        <i class="fas fa-folder-open"></i> Browse
+      </button>
+    </div>
+    <div class="cl-volume-row">
+      <label class="cl-hint" for="cl-ambient-music-volume">Volume</label>
+      <input type="range"
+             id="cl-ambient-music-volume"
+             class="cl-volume-slider"
+             name="ambientMusicVolume"
+             min="0"
+             max="100"
+             value="{{ambientMusicVolumePct}}" />
+      <span class="cl-volume-value">{{ambientMusicVolumePct}}%</span>
+    </div>
+  </section>
+
   <div class="cl-actions">
     <div></div>
     <div class="cl-actions-right">

@@ -28,8 +28,56 @@
         <option value="summoning-circle" {{#if (eq template "summoning-circle")}}selected{{/if}}>Summoning Circle — No images</option>
         <option value="tarot-spread" {{#if (eq template "tarot-spread")}}selected{{/if}}>Tarot Spread — Tarot 2:3</option>
         <option value="tarot-altar" {{#if (eq template "tarot-altar")}}selected{{/if}}>Tarot Altar — Tarot 2:3</option>
+        <option value="tarot-wheel" {{#if (eq template "tarot-wheel")}}selected{{/if}}>Arcana Wheel — Tarot 2:3</option>
+        <option value="tarot-triad" {{#if (eq template "tarot-triad")}}selected{{/if}}>Tarot Triad — Tarot 2:3</option>
       </select>
-      <p class="cl-hint">Carousel, Portrait Row, Card Hand, and Sleek Phantom layouts use 9:16 images. Photo Grid, Solar System, and Sidebar use square (1:1) images. Tarot Spread and Tarot Altar use classic tarot proportions (2:3 / 7:12) with no border cropping. Summoning Circle and Solar System have built-in animated backgrounds and do not use player or background images.</p>
+      <p class="cl-hint">Carousel, Portrait Row, Card Hand, and Sleek Phantom layouts use 9:16 images. Photo Grid, Solar System, and Sidebar use square (1:1) images. Tarot Spread, Tarot Altar, Arcana Wheel, and Tarot Triad use classic tarot proportions (2:3 / 7:12) with no border cropping. Summoning Circle and Solar System have built-in animated backgrounds and do not use player or background images.</p>
+    </section>
+
+    {{!-- Tarot Customization section --}}
+    <section class="cl-section">
+      <h3 class="cl-section-title">Tarot Customization</h3>
+
+      <div class="cl-field-row">
+        <label class="cl-field-label" for="cl-tarot-theme">Theme Palette</label>
+        <select id="cl-tarot-theme" class="cl-tarot-theme-select cl-user-select" name="tarotTheme">
+          <option value="amethyst" {{#if (eq tarotTheme "amethyst")}}selected{{/if}}>Amethyst &amp; Gold</option>
+          <option value="crimson" {{#if (eq tarotTheme "crimson")}}selected{{/if}}>Crimson Velvet</option>
+          <option value="emerald" {{#if (eq tarotTheme "emerald")}}selected{{/if}}>Arcane Emerald</option>
+          <option value="abyssal" {{#if (eq tarotTheme "abyssal")}}selected{{/if}}>Abyssal Silver</option>
+        </select>
+      </div>
+
+      <div class="cl-field-row">
+        <label class="cl-field-label" for="cl-tarot-occupied">Occupied Card</label>
+        <select id="cl-tarot-occupied" class="cl-tarot-occupied-select cl-user-select" name="tarotOccupiedStyle">
+          <option value="dimmed" {{#if (eq tarotOccupiedStyle "dimmed")}}selected{{/if}}>Dimmed + ONLINE Badge</option>
+          <option value="reversed" {{#if (eq tarotOccupiedStyle "reversed")}}selected{{/if}}>Reversed Card 180° + ONLINE</option>
+          <option value="candle" {{#if (eq tarotOccupiedStyle "candle")}}selected{{/if}}>Candlelight Aura + ONLINE</option>
+        </select>
+      </div>
+
+      <div class="cl-field-row">
+        <label class="cl-field-label" for="cl-card-back-url">Card Back</label>
+        <input type="text" id="cl-card-back-url" class="cl-text-input cl-card-back-url" name="cardBackUrl"
+               value="{{cardBackUrl}}" placeholder="Default: built-in ornate SVG card back" />
+      </div>
+
+      {{#if hasCardBack}}
+      <div class="cl-bg-preview-wrap" style="height: 110px;">
+        <img class="cl-bg-preview" style="object-fit: contain;" src="{{cardBackUrl}}" alt="Card back preview" />
+      </div>
+      {{/if}}
+
+      <div class="cl-bg-actions">
+        <button type="button" class="cl-btn cl-btn--ghost" data-action="pickCardBack">
+          <i class="fas fa-folder-open"></i> Browse
+        </button>
+        <button type="button" class="cl-btn cl-btn--ghost" data-action="clearCardBack">
+          <i class="fas fa-times"></i> Use Built-in SVG
+        </button>
+      </div>
+      <p class="cl-hint">Applies to Tarot layouts (Spread, Altar, Arcana Wheel, Triad) and in-session Tarot Reveals. Custom Card Back is shown for players without portrait art and on the back of 3D reveals.</p>
     </section>
 
     {{!-- Background section --}}

@@ -12,7 +12,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #07040e;
+      background-color: var(--cl-bg-deep, #07040e);
       font-family: 'Segoe UI', system-ui, sans-serif;
       color: #ede6d6;
     }
@@ -25,10 +25,10 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 68% 58% at 50% 46%, rgba(48, 25, 78, 0.36) 0%, rgba(19, 10, 34, 0.42) 44%, transparent 78%),
-        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.055) 0%, transparent 56%),
+        radial-gradient(ellipse 68% 58% at 50% 46%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.26) 0%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.1) 44%, transparent 78%),
+        radial-gradient(circle at 50% 50%, rgba(var(--cl-accent-rgb, 212, 175, 55), 0.06) 0%, transparent 56%),
         radial-gradient(circle at 50% 50%, transparent 45%, rgba(2, 1, 5, 0.86) 100%),
-        #07040e;
+        radial-gradient(ellipse 90% 82% at 50% 48%, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 82%);
     }
 
     /* Hide default mystic backdrop, celestial geometry & dust motes when custom BG is active */
@@ -62,8 +62,8 @@
     .cl-dust-mote {
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff3c4 0%, #d4af37 55%, transparent 100%);
-      box-shadow: 0 0 8px 1px rgba(212, 175, 55, 0.38);
+      background: radial-gradient(circle, var(--cl-accent-bright, #f4df9d) 0%, var(--cl-accent, #d4af37) 55%, transparent 100%);
+      box-shadow: 0 0 8px 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.38);
       opacity: 0;
       pointer-events: none;
       animation: floatMote var(--dur, 12s) ease-in-out infinite;
@@ -136,7 +136,7 @@
       aspect-ratio: 0.6667;
       border-radius: 0.55rem;
       overflow: hidden;
-      background: #0d0916;
+      background: var(--cl-bg-deep, #07040e);
       transform-style: preserve-3d;
       transform-origin: center center;
       pointer-events: none;
@@ -144,7 +144,7 @@
       box-shadow:
         0 14px 30px rgba(0, 0, 0, 0.82),
         0 4px 12px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(212, 175, 55, 0.22);
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.22);
       transition:
         transform 320ms cubic-bezier(0.2, 0.82, 0.22, 1),
         box-shadow 300ms ease;
@@ -163,9 +163,9 @@
       box-shadow:
         0 26px 52px rgba(0, 0, 0, 0.92),
         0 8px 20px rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(235, 200, 96, 0.65),
-        0 0 26px rgba(212, 175, 55, 0.38),
-        0 0 56px rgba(212, 175, 55, 0.16);
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.68),
+        0 0 26px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.38),
+        0 0 56px rgba(var(--cl-glow-rgb, 138, 86, 214), 0.22);
     }
 
     .cl-tarot-card img {
@@ -181,9 +181,9 @@
       width: 100%;
       height: 100%;
       background:
-        radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.09) 0%, transparent 65%),
-        linear-gradient(170deg, #161024 0%, #0b0714 100%);
-      color: rgba(238, 218, 168, 0.78);
+        radial-gradient(circle at 50% 35%, rgba(var(--cl-accent-rgb, 212, 175, 55), 0.09) 0%, transparent 65%),
+        linear-gradient(170deg, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 100%);
+      color: var(--cl-accent-bright, #f4df9d);
       font-family: 'Cinzel', serif;
       font-size: clamp(0.75rem, 1.3vw, 1.05rem);
       letter-spacing: 0.06em;
@@ -195,6 +195,7 @@
     .cl-tarot-foil {
       position: absolute;
       inset: 0;
+      z-index: 4;
       border-radius: 0.55rem;
       pointer-events: none;
       opacity: 0;
@@ -203,17 +204,17 @@
       background-image:
         radial-gradient(
           circle at var(--mx, 50%) var(--my, 50%),
-          rgba(255, 236, 176, 0.24) 0%,
-          rgba(212, 175, 55, 0.10) 30%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.24) 0%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.10) 30%,
           transparent 62%
         ),
         linear-gradient(
           var(--foil-deg, 118deg),
           transparent 18%,
-          rgba(212, 175, 55, 0.11) 36%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.11) 36%,
           rgba(160, 224, 255, 0.10) 47%,
-          rgba(218, 168, 255, 0.10) 56%,
-          rgba(255, 224, 142, 0.10) 65%,
+          rgba(var(--cl-glow-rgb, 138, 86, 214), 0.11) 56%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.10) 65%,
           transparent 82%
         );
       background-size: 100% 100%, 220% 220%;
@@ -228,58 +229,116 @@
       cursor: not-allowed;
     }
 
-    .cl-tarot-slot.is-occupied .cl-tarot-card {
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .cl-tarot-slot.is-occupied .cl-tarot-card {
       filter: grayscale(0.75) brightness(0.45);
       box-shadow:
         0 10px 24px rgba(0, 0, 0, 0.82),
-        0 0 0 1px rgba(212, 175, 55, 0.14);
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.14);
     }
 
-    .cl-tarot-slot.is-occupied.is-active .cl-tarot-card,
-    .cl-tarot-slot.is-occupied:focus-visible .cl-tarot-card,
-    .cl-tarot-slot.is-occupied:active .cl-tarot-card {
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .cl-tarot-slot.is-occupied.is-active .cl-tarot-card,
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .cl-tarot-slot.is-occupied:focus-visible .cl-tarot-card,
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .cl-tarot-slot.is-occupied:active .cl-tarot-card {
       box-shadow:
         0 12px 26px rgba(0, 0, 0, 0.86),
-        0 0 0 1px rgba(212, 175, 55, 0.25);
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.25);
+    }
+
+    body[data-occupied-style="reversed"] .cl-tarot-slot.is-occupied .cl-tarot-card {
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.86),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.28);
+    }
+
+    body[data-occupied-style="candle"] .cl-tarot-slot.is-occupied {
+      animation: none !important;
+      box-shadow: none !important;
+    }
+
+    body[data-occupied-style="candle"] .cl-tarot-slot.is-occupied .cl-tarot-card {
+      animation: clCandleFlicker 2.8s ease-in-out infinite;
     }
 
     .cl-tarot-slot.is-occupied .cl-tarot-foil {
       opacity: 0 !important;
     }
 
-    .cl-global-name-label.is-occupied-label {
-      color: rgba(244, 223, 157, 0.68);
-    }
-
-    /* Global bottom Cinzel golden name label */
-    .cl-global-name-label {
+    /* Global bottom Cinzel name & subtitle labels */
+    .cl-global-label-wrap {
       position: fixed;
-      bottom: clamp(18px, 3.8vh, 42px);
+      bottom: clamp(14px, 3vh, 34px);
       left: 50%;
-      transform: translate(-50%, 6px);
+      transform: translateX(-50%);
       z-index: 60;
       max-width: 90vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .cl-global-name-label {
+      max-width: 90vw;
       font-family: 'Cinzel', serif;
-      font-size: clamp(1.35rem, 2.8vw, 2.55rem);
+      font-size: clamp(1.3rem, 2.7vw, 2.45rem);
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       text-align: center;
-      color: #f4df9d;
+      color: var(--cl-accent-bright, #f4df9d);
       text-shadow:
         0 2px 12px rgba(0, 0, 0, 0.95),
-        0 0 22px rgba(212, 175, 55, 0.52);
-      pointer-events: none;
+        0 0 22px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.52);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       opacity: 0;
+      transform: translateY(6px);
       transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .cl-global-name-label.is-occupied-label {
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.78);
     }
 
     .cl-global-name-label.visible {
       opacity: 1;
-      transform: translate(-50%, 0);
+      transform: translateY(0);
+    }
+
+    .cl-global-name-label:empty {
+      display: none;
+    }
+
+    .cl-global-subtitle-label {
+      max-width: 84vw;
+      font-family: 'Cinzel', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.82rem, 1.35vw, 1.08rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.92);
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.95),
+        0 0 14px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .cl-global-subtitle-label.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cl-global-subtitle-label:empty {
+      display: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -290,7 +349,8 @@
       .cl-tarot-card,
       .cl-tarot-slot,
       .cl-tarot-foil,
-      .cl-global-name-label {
+      .cl-global-name-label,
+      .cl-global-subtitle-label {
         transition-duration: 120ms !important;
       }
     }
@@ -300,7 +360,7 @@
 
   <div class="cl-tarot-bg" id="cl-tarot-bg" aria-hidden="true">
     <svg class="cl-celestial-geo" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g stroke="#d4af37">
+      <g stroke="var(--cl-accent, #d4af37)">
         <circle cx="500" cy="500" r="460" stroke-width="0.9" stroke-opacity="0.24" stroke-dasharray="3 9" />
         <circle cx="500" cy="500" r="420" stroke-width="0.8" stroke-opacity="0.16" />
         <circle cx="500" cy="500" r="320" stroke-width="0.9" stroke-opacity="0.2" stroke-dasharray="1 7" />
@@ -319,21 +379,24 @@
           <polygon points="500,920 136,290 864,290" stroke-width="0.75" stroke-opacity="0.15" />
           <rect x="274" y="274" width="452" height="452" stroke-width="0.7" stroke-opacity="0.11" />
           <rect x="274" y="274" width="452" height="452" transform="rotate(45 500 500)" stroke-width="0.7" stroke-opacity="0.11" />
-          <circle cx="500" cy="80"  r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
-          <circle cx="500" cy="920" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
-          <circle cx="80"  cy="500" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
-          <circle cx="920" cy="500" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
+          <circle cx="500" cy="80"  r="5" fill="var(--cl-accent, #d4af37)" fill-opacity="0.28" stroke="none" />
+          <circle cx="500" cy="920" r="5" fill="var(--cl-accent, #d4af37)" fill-opacity="0.28" stroke="none" />
+          <circle cx="80"  cy="500" r="5" fill="var(--cl-accent, #d4af37)" fill-opacity="0.28" stroke="none" />
+          <circle cx="920" cy="500" r="5" fill="var(--cl-accent, #d4af37)" fill-opacity="0.28" stroke="none" />
         </g>
 
         <!-- Crescent accents -->
-        <path d="M484 148 A22 22 0 1 0 516 148 A17 17 0 1 1 484 148 Z" fill="#d4af37" fill-opacity="0.14" stroke="none" />
-        <path d="M484 852 A22 22 0 1 1 516 852 A17 17 0 1 0 484 852 Z" fill="#d4af37" fill-opacity="0.14" stroke="none" />
+        <path d="M484 148 A22 22 0 1 0 516 148 A17 17 0 1 1 484 148 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.14" stroke="none" />
+        <path d="M484 852 A22 22 0 1 1 516 852 A17 17 0 1 0 484 852 Z" fill="var(--cl-accent, #d4af37)" fill-opacity="0.14" stroke="none" />
       </g>
     </svg>
   </div>
 
   <main class="cl-tarot-stage" id="cl-tarot-stage" aria-label="Player selection"></main>
-  <div id="cl-global-name-label" class="cl-global-name-label" aria-live="polite"></div>
+  <div id="cl-global-label-wrap" class="cl-global-label-wrap" aria-live="polite">
+    <div id="cl-global-name-label" class="cl-global-name-label"></div>
+    <div id="cl-global-subtitle-label" class="cl-global-subtitle-label"></div>
+  </div>
   <div id="cl-status">Loading&hellip;</div>
 
   <script src="/modules/custom-login/assets/screens/shared.js"></script>
@@ -486,7 +549,7 @@
 
       const sidePad = Math.max(18, vw * 0.04);
       const topPad = Math.max(20, vh * 0.045);
-      const bottomPad = Math.max(82, vh * 0.13);
+      const bottomPad = Math.max(100, vh * 0.16);
       const hoverHeadroom = rowCount === 1 ? 26 : 18;
 
       const availW = Math.max(160, vw - sidePad * 2);
@@ -544,10 +607,12 @@
      * @param {object[]} entries
      * @param {boolean} globalShowNames
      * @param {object} soundCfg
+     * @param {string} cardBackUrl
      */
-    function buildTarotSpread(entries, globalShowNames, soundCfg) {
+    function buildTarotSpread(entries, globalShowNames, soundCfg, cardBackUrl) {
       const stage = document.getElementById('cl-tarot-stage');
       const globalLabel = document.getElementById('cl-global-name-label');
+      const globalSubtitle = document.getElementById('cl-global-subtitle-label');
       const cardStates = [];
 
       let hoveredIdx = null;
@@ -578,8 +643,8 @@
           cardStates[i].applyTransform();
         }
 
+        const activeState = activeIdx !== null ? cardStates[activeIdx] : null;
         if (globalLabel) {
-          const activeState = activeIdx !== null ? cardStates[activeIdx] : null;
           const activeLabel = activeState ? activeState.labelText : '';
           if (activeLabel) {
             globalLabel.textContent = activeState.isOccupied ? `${activeLabel} • ONLINE` : activeLabel;
@@ -587,6 +652,19 @@
             globalLabel.classList.add('visible');
           } else {
             globalLabel.classList.remove('visible', 'is-occupied-label');
+            if (activeState) globalLabel.textContent = '';
+          }
+        }
+
+        if (globalSubtitle) {
+          const allowSubtitle = Boolean(activeState && globalShowNames && activeState.entry.showName !== 'none');
+          const subtitleText = allowSubtitle ? String(activeState.entry.subtitle || '').trim() : '';
+          if (subtitleText) {
+            globalSubtitle.textContent = subtitleText;
+            globalSubtitle.classList.add('visible');
+          } else {
+            globalSubtitle.classList.remove('visible');
+            if (activeState) globalSubtitle.textContent = '';
           }
         }
       }
@@ -657,17 +735,23 @@
             scheduleLayout();
           };
 
-          img.addEventListener('load', applyNaturalRatio);
+          img.addEventListener('load', applyNaturalRatio, { once: true });
+          img.addEventListener('error', () => {
+            img.remove();
+            state.ar = DEFAULT_CARD_AR;
+            card.style.aspectRatio = String(DEFAULT_CARD_AR);
+            renderCardBackOrPlaceholder(card, labelText, cardBackUrl || '');
+            card.appendChild(foil);
+            scheduleLayout();
+          }, { once: true });
+
           if (img.complete && img.naturalWidth > 0) {
             applyNaturalRatio();
           }
 
           card.appendChild(img);
         } else {
-          const ph = document.createElement('div');
-          ph.className = 'cl-card-placeholder';
-          ph.textContent = labelText || displayName(entry) || '';
-          card.appendChild(ph);
+          renderCardBackOrPlaceholder(card, labelText, cardBackUrl || '');
         }
 
         card.appendChild(foil);
@@ -707,6 +791,7 @@
                   setTimeout(done, 1500);
                 });
               }
+              await playRitualEntry(card, entry, labelText);
               await loginAs(entry.userId, pw);
             } finally {
               isJoining = false;
@@ -827,6 +912,9 @@
       const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
       const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
 
+      applyTarotTheme(appearance.tarotTheme || 'amethyst');
+      applyTarotOccupiedStyle(appearance.tarotOccupiedStyle || 'dimmed');
+
       if (appearance.backgroundUrl) {
         document.body.classList.add('has-custom-bg');
         applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
@@ -850,8 +938,9 @@
       const globalShowNames = (appearance.showNames ?? 'yes') !== 'no';
       statusEl.remove();
 
+      initAmbientMusic(soundCfg);
       document.body.classList.add('layout-tarot-spread');
-      buildTarotSpread(valid, globalShowNames, soundCfg);
+      buildTarotSpread(valid, globalShowNames, soundCfg, appearance.cardBackUrl || '');
     }
 
     init();

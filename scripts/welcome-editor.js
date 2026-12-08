@@ -64,6 +64,7 @@ export class WelcomeEditor extends foundry.applications.api.HandlebarsApplicatio
     const pwMap         = Object.fromEntries(saved.map(e => [e.userId, !!e.requirePassword]));
     const enabledMap    = Object.fromEntries(saved.map(e => [e.userId, e.enabled !== false]));
     const showNameMap   = Object.fromEntries(saved.map(e => [e.userId, e.showName       ?? "user"]));
+    const subtitleMap   = Object.fromEntries(saved.map(e => [e.userId, e.subtitle       ?? ""]));
     const hoverSoundMap = Object.fromEntries(saved.map(e => [e.userId, e.hoverSound     ?? ""]));
     const joinSoundMap  = Object.fromEntries(saved.map(e => [e.userId, e.joinSound      ?? ""]));
 
@@ -81,6 +82,7 @@ export class WelcomeEditor extends foundry.applications.api.HandlebarsApplicatio
       requirePassword: pwMap[u.id]         ?? false,
       showOnScreen:    enabledMap[u.id]    ?? true,
       showName:        showNameMap[u.id]   ?? "user",
+      subtitle:        subtitleMap[u.id]   ?? "",
       hoverSound:      hoverSoundMap[u.id] ?? "",
       joinSound:       joinSoundMap[u.id]  ?? ""
     }));
@@ -275,9 +277,10 @@ export class WelcomeEditor extends foundry.applications.api.HandlebarsApplicatio
       const requirePassword = row.querySelector(".cl-require-password")?.checked  ?? false;
       const enabled         = row.querySelector(".cl-show-on-screen")?.checked    ?? true;
       const showName        = row.querySelector(".cl-show-name-select")?.value    ?? "user";
+      const subtitle        = row.querySelector(".cl-subtitle-input")?.value      ?? "";
       const hoverSound      = row.querySelector(".cl-user-hover-sound")?.value    ?? "";
       const joinSound       = row.querySelector(".cl-user-join-sound")?.value     ?? "";
-      if (userId) entries.push({ userId, imageUrl, requirePassword, enabled, showName, hoverSound, joinSound });
+      if (userId) entries.push({ userId, imageUrl, requirePassword, enabled, showName, subtitle, hoverSound, joinSound });
     }
     await game.settings.set(MODULE_ID, "welcomeEntries", entries);
   }

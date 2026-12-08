@@ -43,6 +43,8 @@ export class AppearanceEditor extends foundry.applications.api.HandlebarsApplica
       generatePage: AppearanceEditor.#onGeneratePage,
       previewPage: AppearanceEditor.#onPreviewPage,
       pickFavicon: AppearanceEditor.#onPickFavicon,
+      pickCardBack: AppearanceEditor.#onPickCardBack,
+      clearCardBack: AppearanceEditor.#onClearCardBack,
       switchTab: AppearanceEditor.#onSwitchTab
     }
   };
@@ -75,6 +77,10 @@ export class AppearanceEditor extends foundry.applications.api.HandlebarsApplica
       faviconUrl: settings.faviconUrl,
       screenTitle: settings.screenTitle,
       videoAudio: settings.videoAudio,
+      tarotTheme: settings.tarotTheme,
+      cardBackUrl: settings.cardBackUrl,
+      hasCardBack: !!settings.cardBackUrl,
+      tarotOccupiedStyle: settings.tarotOccupiedStyle,
       // These layouts have built-in animated backgrounds; custom BG is not applicable.
       isSelfContained: template === "solar-system" || template === "summoning-circle"
     };
@@ -167,6 +173,41 @@ export class AppearanceEditor extends foundry.applications.api.HandlebarsApplica
   }
 
   /**
+   * Opens FilePicker to choose a custom tarot card back image.
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onPickCardBack(event, target) {
+    await AppearanceEditor.#flushFormToSettings(this.element);
+    const settings = game.settings.get(MODULE_ID, "appearanceSettings");
+    const app = this;
+
+    new (FP())({
+      type: "image",
+      current: settings.cardBackUrl || "",
+      callback: async (path) => {
+        const s = game.settings.get(MODULE_ID, "appearanceSettings").toObject();
+        s.cardBackUrl = path;
+        await game.settings.set(MODULE_ID, "appearanceSettings", s);
+        app.render();
+      }
+    }).browse();
+  }
+
+  /**
+   * Clears the custom tarot card back image so layouts use the built-in ornate SVG back.
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onClearCardBack(event, target) {
+    await AppearanceEditor.#flushFormToSettings(this.element);
+    const s = game.settings.get(MODULE_ID, "appearanceSettings").toObject();
+    s.cardBackUrl = "";
+    await game.settings.set(MODULE_ID, "appearanceSettings", s);
+    this.render();
+  }
+
+  /**
    * Flushes form state, generates welcome.json, and closes the editor.
    * @param {PointerEvent} event
    * @param {HTMLElement} target
@@ -215,11 +256,14 @@ export class AppearanceEditor extends foundry.applications.api.HandlebarsApplica
    */
   static async #flushFormToSettings(container) {
     await game.settings.set(MODULE_ID, "appearanceSettings", {
-      backgroundUrl: container.querySelector(".cl-bg-url")?.value             ?? "",
-      template:      container.querySelector(".cl-template-select")?.value    ?? "carousel",
-      faviconUrl:    container.querySelector(".cl-favicon-url")?.value        ?? DEFAULT_FAVICON,
-      screenTitle:   container.querySelector(".cl-screen-title")?.value       ?? "Welcome",
-      videoAudio:    container.querySelector(".cl-video-audio-toggle")?.checked ?? false
+      backgroundUrl:      container.querySelector(".cl-bg-url")?.value                  ?? "",
+      template:           container.querySelector(".cl-template-select")?.value         ?? "carousel",
+      faviconUrl:         container.querySelector(".cl-favicon-url")?.value             ?? DEFAULT_FAVICON,
+      screenTitle:        container.querySelector(".cl-screen-title")?.value            ?? "Welcome",
+      videoAudio:         container.querySelector(".cl-video-audio-toggle")?.checked    ?? false,
+      tarotTheme:         container.querySelector(".cl-tarot-theme-select")?.value      ?? "amethyst",
+      cardBackUrl:        container.querySelector(".cl-card-back-url")?.value           ?? "",
+      tarotOccupiedStyle: container.querySelector(".cl-tarot-occupied-select")?.value   ?? "dimmed"
     });
   }
 }

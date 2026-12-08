@@ -810,3 +810,500 @@ button[data-action="custom-login-welcome"].cl-settings-btn:hover {
   padding-left: 2.25rem;
   flex-wrap: wrap;
 }
+
+/* =====================================================
+   Welcome Editor — per-entry Subtitle input
+   ===================================================== */
+
+.cl-subtitle-input {
+  flex-shrink: 0;
+  width: 155px;
+  padding: 0.25rem 0.45rem;
+  background: #2e2e2e;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 4px;
+  color: #f5f2e8;
+  font-size: 0.78rem;
+}
+
+.cl-subtitle-input::placeholder {
+  color: rgba(245,242,232,0.42);
+}
+
+.cl-subtitle-input:focus {
+  outline: none;
+  border-color: #7aa4d6;
+  box-shadow: 0 0 0 1px #7aa4d6;
+}
+
+/* =====================================================
+   Sound Editor — Ambient Music Volume slider
+   ===================================================== */
+
+.cl-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.2rem;
+}
+
+.cl-volume-row label,
+.cl-volume-label {
+  font-size: 0.8rem;
+  color: #d6d3c6;
+  white-space: nowrap;
+}
+
+.cl-volume-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #7aa4d6;
+  cursor: pointer;
+}
+
+.cl-volume-value {
+  min-width: 2.75rem;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #f5f2e8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================
+   Tarot Card Reveal Dialog (ApplicationV2)
+   ===================================================== */
+
+.application.tarot-reveal-dialog {
+  background: #1e1e1e;
+  border: 1px solid rgba(255,255,255,0.1);
+  max-height: 85vh;
+}
+
+.application.tarot-reveal-dialog .window-header {
+  background: #161616;
+  color: #f5f2e8;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.application.tarot-reveal-dialog .window-content {
+  padding: 0;
+  background: #1e1e1e;
+  max-height: calc(85vh - 40px);
+  overflow-y: auto;
+}
+
+.cl-reveal-preview-wrap {
+  width: 100%;
+  height: 180px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #1d152b 0%, #100c17 85%);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+}
+
+.cl-reveal-preview {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
+
+.cl-reveal-preview--empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: rgba(255,255,255,0.34);
+  font-size: 0.85rem;
+}
+
+.cl-reveal-preview--empty i {
+  font-size: 2rem;
+  opacity: 0.55;
+}
+
+/* =====================================================
+   In-Session 3D Tarot Card Reveal Overlay
+   ===================================================== */
+
+#cl-foundry-tarot-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vh, 2.25rem) 1.25rem;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#cl-foundry-tarot-reveal.is-visible {
+  opacity: 1;
+}
+
+#cl-foundry-tarot-reveal.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-backdrop {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 56% at 50% 46%, rgba(var(--cl-tr-glow-rgb, 138, 86, 214), 0.32) 0%, rgba(var(--cl-tr-glow-rgb, 138, 86, 214), 0.12) 45%, transparent 74%),
+    radial-gradient(circle at 50% 50%, var(--cl-tr-bg-mid, #150b26) 0%, var(--cl-tr-bg-deep, #07040e) 76%, rgba(2, 1, 5, 0.96) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-halo {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--cl-tr-accent, #d4af37);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-halo-svg {
+  width: min(82vh, 84vw, 720px);
+  height: min(82vh, 84vw, 720px);
+  opacity: 0.18;
+  filter: drop-shadow(0 0 18px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.28));
+  animation: clTrSpin 120s linear infinite;
+}
+
+@keyframes clTrSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+#cl-foundry-tarot-reveal .cl-tr-motes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-mote {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cl-tr-accent-bright, #f6e2a2) 0%, rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.65) 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.55);
+  opacity: 0;
+  animation: clTrMoteRise var(--dur, 12s) linear var(--del, 0s) infinite;
+}
+
+@keyframes clTrMoteRise {
+  0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  14%  { opacity: var(--alpha, 0.5); }
+  82%  { opacity: var(--alpha, 0.5); }
+  100% { transform: translate3d(var(--drift, 18px), -104vh, 0) scale(1.05); opacity: 0; }
+}
+
+#cl-foundry-tarot-reveal .cl-tr-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.35rem;
+  z-index: 10;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.4);
+  background: rgba(10, 7, 18, 0.65);
+  color: var(--cl-tr-accent-bright, #f6e2a2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-close:hover,
+#cl-foundry-tarot-reveal .cl-tr-close:focus-visible {
+  outline: none;
+  transform: scale(1.08);
+  background: rgba(24, 16, 40, 0.85);
+  border-color: rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.8);
+  box-shadow: 0 0 18px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.35);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-stage {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.85rem, 2.2vh, 1.45rem);
+  max-width: 92vw;
+  max-height: 94vh;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-card-frame {
+  position: relative;
+  height: clamp(270px, 58vh, 560px);
+  width: auto;
+  aspect-ratio: var(--tr-ar, 0.6667);
+  max-width: 86vw;
+  transform: scale(0.92) translateY(14px);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), aspect-ratio 240ms ease;
+}
+
+#cl-foundry-tarot-reveal.is-visible .cl-tr-card-frame {
+  transform: scale(1) translateY(0);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-card-aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.28) 0%, rgba(var(--cl-tr-glow-rgb, 138, 86, 214), 0.14) 48%, transparent 74%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+  animation: clTrAuraPulse 4.4s ease-in-out infinite;
+}
+
+@keyframes clTrAuraPulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.97); }
+  50%      { opacity: 1; transform: scale(1.05); }
+}
+
+#cl-foundry-tarot-reveal .cl-tr-perspective {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  perspective: 1400px;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-tilt.is-tilting {
+  transition: transform 90ms ease-out;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#cl-foundry-tarot-reveal.is-flipped .cl-tr-flipper {
+  transform: rotateY(180deg);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: rgba(9, 6, 16, 0.88);
+  box-shadow:
+    0 0 0 1px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.32),
+    0 0 40px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.22),
+    0 26px 64px rgba(0, 0, 0, 0.88);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-face--back {
+  transform: rotateY(0deg);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-face--front {
+  transform: rotateY(180deg);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-back-img,
+#cl-foundry-tarot-reveal .cl-tr-front-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-art-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 350ms ease;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-art-wrap.is-reversed {
+  transform: rotate(180deg);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-ornate-back {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, var(--cl-tr-bg-mid, #150b26) 0%, var(--cl-tr-bg-deep, #07040e) 82%);
+  color: var(--cl-tr-accent, #d4af37);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-back-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-back-caption {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 1rem;
+  right: 1rem;
+  text-align: center;
+  font-family: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: clamp(0.85rem, 1.8vh, 1.15rem);
+  letter-spacing: 0.08em;
+  color: var(--cl-tr-accent-bright, #f6e2a2);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background-image:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 236, 178, 0.2) 0%,
+      rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.08) 36%,
+      transparent 65%
+    ),
+    linear-gradient(
+      var(--foil-angle, 125deg),
+      transparent 18%,
+      rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.1) 40%,
+      rgba(var(--cl-tr-glow-rgb, 138, 86, 214), 0.08) 52%,
+      rgba(255, 240, 190, 0.1) 64%,
+      transparent 84%
+    );
+  background-size: 100% 100%, 220% 220%;
+  background-position: center, var(--fx, 50%) var(--fy, 50%);
+  mix-blend-mode: screen;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-perspective:hover .cl-tr-foil {
+  opacity: 0.95;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-reversed-tag {
+  position: absolute;
+  top: 0.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(8, 5, 14, 0.86);
+  border: 1px solid rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+  color: var(--cl-tr-accent-bright, #f6e2a2);
+  font-family: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  pointer-events: none;
+}
+
+#cl-foundry-tarot-reveal .cl-tr-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 420ms ease 420ms, transform 420ms ease 420ms;
+}
+
+#cl-foundry-tarot-reveal.is-flipped .cl-tr-meta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-title {
+  margin: 0;
+  border: none;
+  font-family: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: clamp(1.2rem, 2.8vh, 1.85rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cl-tr-accent-bright, #f6e2a2);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92), 0 0 24px rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.35);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-subtitle {
+  margin: 0;
+  font-family: Georgia, 'Palatino Linotype', serif;
+  font-style: italic;
+  font-size: clamp(0.9rem, 1.9vh, 1.12rem);
+  letter-spacing: 0.04em;
+  color: rgba(246, 238, 218, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  max-width: min(82vw, 560px);
+}
+
+#cl-foundry-tarot-reveal .cl-tr-dismiss-hint {
+  margin-top: 0.35rem;
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--cl-tr-accent-rgb, 212, 175, 55), 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cl-foundry-tarot-reveal .cl-tr-halo-svg,
+  #cl-foundry-tarot-reveal .cl-tr-mote,
+  #cl-foundry-tarot-reveal .cl-tr-card-aura {
+    animation: none !important;
+  }
+  #cl-foundry-tarot-reveal .cl-tr-flipper,
+  #cl-foundry-tarot-reveal .cl-tr-card-frame,
+  #cl-foundry-tarot-reveal .cl-tr-meta {
+    transition: none !important;
+  }
+}

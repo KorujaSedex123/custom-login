@@ -18,7 +18,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #06040c;
+      background: var(--cl-bg-deep, #07040e);
       color: #f3ead3;
       font-family: 'Cinzel', Georgia, serif;
       user-select: none;
@@ -34,10 +34,10 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 58% 52% at 50% 44%, rgba(76, 36, 128, 0.28) 0%, rgba(32, 14, 58, 0.16) 46%, transparent 74%),
-        radial-gradient(ellipse 90% 80% at 50% 100%, rgba(28, 14, 48, 0.42) 0%, transparent 65%),
+        radial-gradient(ellipse 58% 52% at 50% 44%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.26) 0%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.12) 46%, transparent 74%),
+        radial-gradient(ellipse 90% 80% at 50% 100%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.22) 0%, transparent 65%),
         radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 1, 5, 0.86) 100%),
-        #06040c;
+        radial-gradient(ellipse 90% 82% at 50% 48%, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 82%);
     }
 
     .ta-astrolabe-wrap {
@@ -56,7 +56,7 @@
       width: min(82vh, 82vw, 760px);
       height: min(82vh, 82vw, 760px);
       opacity: 0.16;
-      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.18));
+      filter: drop-shadow(0 0 18px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.18));
     }
 
     .ta-ring-cw {
@@ -91,8 +91,8 @@
       position: absolute;
       bottom: -12px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 232, 158, 0.95) 0%, rgba(212, 175, 55, 0.55) 55%, transparent 100%);
-      box-shadow: 0 0 8px rgba(212, 175, 55, 0.45);
+      background: radial-gradient(circle, var(--cl-accent-bright, #f4df9d) 0%, rgba(var(--cl-accent-rgb, 212, 175, 55), 0.55) 55%, transparent 100%);
+      box-shadow: 0 0 8px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.45);
       opacity: 0;
       animation: taMoteRise var(--dur, 14s) linear var(--del, 0s) infinite;
     }
@@ -163,11 +163,11 @@
       width: clamp(2.25rem, 3.8vw, 3rem);
       height: clamp(2.25rem, 3.8vw, 3rem);
       border-radius: 50%;
-      border: 1px solid rgba(212, 175, 55, 0.24);
-      background: rgba(10, 7, 18, 0.45);
+      border: 1px solid rgba(var(--cl-accent-rgb, 212, 175, 55), 0.26);
+      background: rgba(10, 7, 18, 0.48);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      color: rgba(235, 206, 128, 0.72);
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -189,10 +189,10 @@
     .ta-nav-arrow:hover,
     .ta-nav-arrow:focus-visible {
       outline: none;
-      color: #f6df98;
-      border-color: rgba(212, 175, 55, 0.65);
-      background: rgba(22, 15, 38, 0.7);
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+      color: var(--cl-accent-bright, #f4df9d);
+      border-color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.65);
+      background: var(--cl-bg-mid, #150b26);
+      box-shadow: 0 0 18px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.24);
       transform: scale(1.06);
     }
 
@@ -219,7 +219,7 @@
       position: absolute;
       inset: -14%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, rgba(164, 118, 32, 0.09) 44%, transparent 72%);
+      background: radial-gradient(circle, rgba(var(--cl-accent-rgb, 212, 175, 55), 0.24) 0%, rgba(var(--cl-glow-rgb, 138, 86, 214), 0.14) 44%, transparent 72%);
       filter: blur(18px);
       pointer-events: none;
       z-index: 0;
@@ -259,10 +259,10 @@
       overflow: hidden;
       cursor: pointer;
       outline: none;
-      background: rgba(9, 6, 16, 0.78);
+      background: var(--cl-bg-deep, #07040e);
       box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.22),
-        0 0 34px rgba(212, 175, 55, 0.16),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.22),
+        0 0 34px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.16),
         0 24px 56px rgba(0, 0, 0, 0.86),
         0 8px 20px rgba(0, 0, 0, 0.62);
       animation: taCardGlowPulse 4.6s ease-in-out infinite;
@@ -272,15 +272,15 @@
     @keyframes taCardGlowPulse {
       0%, 100% {
         box-shadow:
-          0 0 0 1px rgba(212, 175, 55, 0.22),
-          0 0 30px rgba(212, 175, 55, 0.15),
+          0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.22),
+          0 0 30px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.15),
           0 24px 56px rgba(0, 0, 0, 0.86),
           0 8px 20px rgba(0, 0, 0, 0.62);
       }
       50% {
         box-shadow:
-          0 0 0 1px rgba(212, 175, 55, 0.34),
-          0 0 48px rgba(212, 175, 55, 0.28),
+          0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.36),
+          0 0 48px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.28),
           0 26px 62px rgba(0, 0, 0, 0.88),
           0 10px 24px rgba(0, 0, 0, 0.68);
       }
@@ -289,8 +289,8 @@
     .ta-hero-card:hover,
     .ta-hero-card:focus-visible {
       box-shadow:
-        0 0 0 1px rgba(236, 198, 86, 0.52),
-        0 0 54px rgba(212, 175, 55, 0.34),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.56),
+        0 0 54px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.34),
         0 28px 66px rgba(0, 0, 0, 0.9),
         0 10px 26px rgba(0, 0, 0, 0.7);
     }
@@ -321,8 +321,8 @@
     }
 
     .ta-hero-face .cl-card-placeholder {
-      background: radial-gradient(circle at 50% 40%, #24183a 0%, #100b1b 75%);
-      color: rgba(235, 206, 128, 0.78);
+      background: radial-gradient(circle at 50% 40%, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 78%);
+      color: var(--cl-accent-bright, #f4df9d);
       font-size: clamp(1rem, 2.2vw, 1.45rem);
       letter-spacing: 0.08em;
     }
@@ -339,16 +339,16 @@
       background-image:
         radial-gradient(
           circle at var(--mx, 50%) var(--my, 50%),
-          rgba(255, 234, 165, 0.16) 0%,
-          rgba(212, 175, 55, 0.06) 34%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.18) 0%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.06) 34%,
           transparent 64%
         ),
         linear-gradient(
           var(--foil-angle, 125deg),
           transparent 18%,
-          rgba(212, 175, 55, 0.07) 38%,
-          rgba(196, 152, 255, 0.05) 50%,
-          rgba(250, 226, 148, 0.08) 62%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.08) 38%,
+          rgba(var(--cl-glow-rgb, 138, 86, 214), 0.08) 50%,
+          rgba(var(--cl-accent-rgb, 212, 175, 55), 0.09) 62%,
           transparent 82%
         );
       background-size: 100% 100%, 220% 220%;
@@ -362,18 +362,37 @@
 
     .ta-hero-card.is-occupied {
       cursor: not-allowed;
+    }
+
+    body:not([data-occupied-style="candle"]) .ta-hero-card.is-occupied {
       animation: none;
+    }
+
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .ta-hero-card.is-occupied {
       filter: grayscale(0.75) brightness(0.46);
       box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.16),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.16),
         0 18px 40px rgba(0, 0, 0, 0.85);
     }
 
-    .ta-hero-card.is-occupied:hover,
-    .ta-hero-card.is-occupied:focus-visible {
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .ta-hero-card.is-occupied:hover,
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .ta-hero-card.is-occupied:focus-visible {
       box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.24),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.24),
         0 20px 44px rgba(0, 0, 0, 0.88);
+    }
+
+    body[data-occupied-style="reversed"] .ta-hero-card.is-occupied {
+      box-shadow:
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.34),
+        0 22px 48px rgba(0, 0, 0, 0.88);
+    }
+
+    body[data-occupied-style="candle"] .ta-hero-card.is-occupied {
+      box-shadow:
+        0 0 0 1px rgba(255, 184, 77, 0.62),
+        0 0 34px rgba(255, 148, 42, 0.36),
+        0 22px 50px rgba(0, 0, 0, 0.88);
     }
 
     .ta-hero-card.is-occupied .ta-hero-foil {
@@ -381,10 +400,10 @@
     }
 
     .ta-enter-cue.is-blocked {
-      color: rgba(245, 185, 66, 0.82);
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.86);
     }
 
-    /* ─── Character Name & Enter Cue ─── */
+    /* ─── Character Name, Subtitle & Enter Cue ─── */
     .ta-hero-meta {
       display: flex;
       flex-direction: column;
@@ -401,8 +420,8 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #f4e6c2;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(212, 175, 55, 0.26);
+      color: var(--cl-accent-bright, #f4df9d);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.28);
       transition: opacity 0.24s ease, transform 0.24s ease;
     }
 
@@ -415,20 +434,44 @@
       display: none;
     }
 
+    .ta-hero-subtitle {
+      font-family: 'Cinzel', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.8rem, 1.6vh, 1.04rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.9);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 14px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.22);
+      max-width: 86vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .ta-hero-subtitle.is-switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .ta-hero-subtitle:empty {
+      display: none;
+    }
+
     .ta-enter-cue {
       font-family: 'Cinzel', Georgia, serif;
       font-size: clamp(0.62rem, 1.15vh, 0.74rem);
       font-weight: 400;
       letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: rgba(212, 175, 55, 0.62);
+      color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.65);
       text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
       transition: color 0.25s ease, opacity 0.25s ease;
     }
 
     .ta-hero-stage.is-card-hovered .ta-enter-cue,
     .ta-hero-stage:has(.ta-hero-card:focus-visible) .ta-enter-cue {
-      color: rgba(244, 215, 128, 0.9);
+      color: var(--cl-accent-bright, #f4df9d);
     }
 
     @media (max-width: 640px) {
@@ -456,7 +499,7 @@
       overflow-y: hidden;
       padding: 1.75rem 1.35rem 1.15rem;
       scrollbar-width: thin;
-      scrollbar-color: rgba(212, 175, 55, 0.28) transparent;
+      scrollbar-color: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.28) transparent;
     }
 
     .ta-dock::-webkit-scrollbar {
@@ -466,7 +509,7 @@
       background: transparent;
     }
     .ta-dock::-webkit-scrollbar-thumb {
-      background: rgba(212, 175, 55, 0.26);
+      background: rgba(var(--cl-accent-rgb, 212, 175, 55), 0.26);
       border-radius: 99px;
     }
 
@@ -481,11 +524,11 @@
       border-radius: 0.35rem;
       overflow: hidden;
       cursor: pointer;
-      background: rgba(11, 8, 20, 0.82);
+      background: var(--cl-bg-deep, #07040e);
       opacity: 0.64;
       transform: translateY(var(--arc-y, 0px)) rotate(var(--arc-r, 0deg)) scale(1);
       box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.16),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.18),
         0 8px 18px rgba(0, 0, 0, 0.72);
       transition:
         transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -506,8 +549,8 @@
       opacity: 0.92;
       transform: translateY(calc(var(--arc-y, 0px) - 5px)) rotate(var(--arc-r, 0deg)) scale(1.04);
       box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.48),
-        0 0 14px rgba(212, 175, 55, 0.22),
+        0 0 0 1px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.48),
+        0 0 14px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.22),
         0 12px 24px rgba(0, 0, 0, 0.8);
     }
 
@@ -516,8 +559,8 @@
       z-index: 2;
       transform: translateY(calc(var(--arc-y, 0px) - 10px)) rotate(0deg) scale(1.09);
       box-shadow:
-        0 0 0 1.5px rgba(242, 206, 98, 0.88),
-        0 0 22px rgba(212, 175, 55, 0.42),
+        0 0 0 1.5px var(--cl-accent-bright, #f4df9d),
+        0 0 22px rgba(var(--cl-accent-rgb, 212, 175, 55), 0.42),
         0 14px 28px rgba(0, 0, 0, 0.86);
     }
 
@@ -530,7 +573,7 @@
       user-select: none;
     }
 
-    .ta-mini-card.is-occupied {
+    body:not([data-occupied-style="candle"]):not([data-occupied-style="reversed"]) .ta-mini-card.is-occupied {
       filter: grayscale(0.75) brightness(0.5);
     }
 
@@ -544,8 +587,18 @@
     .ta-mini-card .cl-card-placeholder {
       font-size: clamp(0.6rem, 1vw, 0.78rem);
       padding: 0.35rem;
-      background: radial-gradient(circle at 50% 40%, #221737 0%, #0e0918 80%);
-      color: rgba(235, 206, 128, 0.72);
+      background: radial-gradient(circle at 50% 40%, var(--cl-bg-mid, #150b26) 0%, var(--cl-bg-deep, #07040e) 80%);
+      color: var(--cl-accent-bright, #f4df9d);
+    }
+
+    .ta-mini-card .cl-card-back-title {
+      font-size: 0.6rem;
+      padding: 0.25rem;
+    }
+
+    .ta-mini-card .cl-card-back-label {
+      font-size: 0.5rem;
+      padding: 0.18rem 0.28rem;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -558,6 +611,8 @@
       }
       .ta-hero-tilt,
       .ta-hero-face,
+      .ta-hero-name,
+      .ta-hero-subtitle,
       .ta-mini-card {
         transition: none !important;
       }
@@ -573,9 +628,9 @@
     <svg class="ta-astrolabe" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="taGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f6df98" stop-opacity="0.9" />
-          <stop offset="50%" stop-color="#d4af37" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#f6df98" stop-opacity="0.9" />
+          <stop offset="0%" stop-color="var(--cl-accent-bright, #f4df9d)" stop-opacity="0.9" />
+          <stop offset="50%" stop-color="var(--cl-accent, #d4af37)" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="var(--cl-accent-bright, #f4df9d)" stop-opacity="0.9" />
         </linearGradient>
       </defs>
 
@@ -599,10 +654,10 @@
         <line x1="96" y1="300" x2="504" y2="300" stroke-width="0.6" stroke-opacity="0.4" />
         <line x1="156" y1="156" x2="444" y2="444" stroke-width="0.6" stroke-opacity="0.35" />
         <line x1="444" y1="156" x2="156" y2="444" stroke-width="0.6" stroke-opacity="0.35" />
-        <circle cx="300" cy="96"  r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
-        <circle cx="300" cy="504" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
-        <circle cx="96"  cy="300" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
-        <circle cx="504" cy="300" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
+        <circle cx="300" cy="96"  r="3.5" fill="var(--cl-accent-bright, #f4df9d)" fill-opacity="0.7" stroke="none" />
+        <circle cx="300" cy="504" r="3.5" fill="var(--cl-accent-bright, #f4df9d)" fill-opacity="0.7" stroke="none" />
+        <circle cx="96"  cy="300" r="3.5" fill="var(--cl-accent-bright, #f4df9d)" fill-opacity="0.7" stroke="none" />
+        <circle cx="504" cy="300" r="3.5" fill="var(--cl-accent-bright, #f4df9d)" fill-opacity="0.7" stroke="none" />
       </g>
     </svg>
   </div>
@@ -635,6 +690,7 @@
 
       <div class="ta-hero-meta">
         <h1 class="ta-hero-name" id="ta-hero-name"></h1>
+        <p class="ta-hero-subtitle" id="ta-hero-subtitle"></p>
         <p class="ta-enter-cue" id="ta-enter-cue">Click card to enter</p>
       </div>
     </section>
@@ -735,8 +791,9 @@
      * @param {object[]} entries
      * @param {boolean} showNames
      * @param {object} soundCfg
+     * @param {string} cardBackUrl
      */
-    function buildTarotAltarLayout(entries, showNames, soundCfg) {
+    function buildTarotAltarLayout(entries, showNames, soundCfg, cardBackUrl) {
       const heroStage       = document.getElementById('ta-hero-stage');
       const heroPerspective = document.getElementById('ta-hero-perspective');
       const heroTilt        = document.getElementById('ta-hero-tilt');
@@ -744,6 +801,7 @@
       const heroFace        = document.getElementById('ta-hero-face');
       const heroFoil        = document.getElementById('ta-hero-foil');
       const heroNameEl      = document.getElementById('ta-hero-name');
+      const heroSubtitleEl  = document.getElementById('ta-hero-subtitle');
       const heroEnterCue    = document.getElementById('ta-enter-cue');
       const prevBtn         = document.getElementById('ta-prev');
       const nextBtn         = document.getElementById('ta-next');
@@ -820,6 +878,8 @@
                 setTimeout(resolve, 1500);
               });
             }
+            const visibleName = resolveEntryName(entry, showNames);
+            await playRitualEntry(heroCard, entry, visibleName);
             await loginAs(entry.userId, pw);
           } finally {
             isLoggingIn = false;
@@ -833,13 +893,6 @@
         }
       }
 
-      function renderPlaceholder(targetEl, labelText) {
-        const ph = document.createElement('div');
-        ph.className = 'cl-card-placeholder';
-        ph.textContent = labelText || '✦';
-        targetEl.appendChild(ph);
-      }
-
       function selectCharacter(index, options) {
         const opts = options || {};
         const count = entries.length;
@@ -851,6 +904,7 @@
         const entry = entries[activeIndex];
         const visibleName = resolveEntryName(entry, showNames);
         const accessibleName = visibleName || displayName(entry);
+        const subtitleText = (showNames && entry.showName !== 'none') ? String(entry.subtitle || '').trim() : '';
 
         if (opts.playHover) {
           playHoverFor(entry);
@@ -883,6 +937,10 @@
 
           heroNameEl.textContent = visibleName;
           heroNameEl.classList.remove('is-switching');
+          if (heroSubtitleEl) {
+            heroSubtitleEl.textContent = subtitleText;
+            heroSubtitleEl.classList.remove('is-switching');
+          }
           heroFace.innerHTML = '';
 
           if (entry.imageUrl) {
@@ -907,7 +965,7 @@
               if (token !== switchToken) return;
               heroCard.style.setProperty('--hero-ar', DEFAULT_AR.toFixed(4));
               heroFace.innerHTML = '';
-              renderPlaceholder(heroFace, visibleName);
+              renderCardBackOrPlaceholder(heroFace, visibleName, cardBackUrl || '');
               requestAnimationFrame(() => {
                 if (token === switchToken) heroFace.classList.remove('is-switching');
               });
@@ -921,7 +979,7 @@
             }
           } else {
             heroCard.style.setProperty('--hero-ar', DEFAULT_AR.toFixed(4));
-            renderPlaceholder(heroFace, visibleName);
+            renderCardBackOrPlaceholder(heroFace, visibleName, cardBackUrl || '');
             requestAnimationFrame(() => {
               if (token === switchToken) heroFace.classList.remove('is-switching');
             });
@@ -936,6 +994,7 @@
 
         heroFace.classList.add('is-switching');
         heroNameEl.classList.add('is-switching');
+        if (heroSubtitleEl) heroSubtitleEl.classList.add('is-switching');
         swapTimer = setTimeout(applyNewHeroContent, 150);
       }
 
@@ -972,8 +1031,8 @@
           img.addEventListener('load', updateMiniRatio, { once: true });
           img.addEventListener('error', () => {
             btn.style.setProperty('--mini-ar', DEFAULT_AR.toFixed(4));
-            btn.innerHTML = '';
-            renderPlaceholder(btn, visibleName);
+            img.remove();
+            renderCardBackOrPlaceholder(btn, visibleName, cardBackUrl || '');
           }, { once: true });
 
           img.src = toAbsolute(entry.imageUrl);
@@ -983,7 +1042,7 @@
             updateMiniRatio();
           }
         } else {
-          renderPlaceholder(btn, visibleName);
+          renderCardBackOrPlaceholder(btn, visibleName, cardBackUrl || '');
         }
 
         btn.addEventListener('pointerdown', (e) => {
@@ -1079,7 +1138,7 @@
           return;
         }
         if (e.key === 'Enter' || e.key === ' ') {
-          if (e.target && e.target.closest && e.target.closest('.ta-nav-arrow, .ta-mini-card')) {
+          if (e.target && e.target.closest && e.target.closest('.ta-nav-arrow, .ta-mini-card, #cl-music-toggle')) {
             return;
           }
           e.preventDefault();
@@ -1134,6 +1193,9 @@
       const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
       const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
 
+      applyTarotTheme(appearance.tarotTheme || 'amethyst');
+      applyTarotOccupiedStyle(appearance.tarotOccupiedStyle || 'dimmed');
+
       if (appearance.backgroundUrl) {
         document.body.classList.add('has-custom-bg');
         applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
@@ -1157,9 +1219,10 @@
       const showNames = (appearance.showNames ?? 'yes') !== 'no';
       statusEl.remove();
 
+      initAmbientMusic(soundCfg);
       document.body.classList.add('layout-tarot-altar');
       await fetchActiveUserIds({ force: true });
-      buildTarotAltarLayout(valid, showNames, soundCfg);
+      buildTarotAltarLayout(valid, showNames, soundCfg, appearance.cardBackUrl || '');
     }
 
     init();
