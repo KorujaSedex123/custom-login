@@ -1,0 +1,32 @@
+{
+  "id": "custom-login",
+  "title": "Custom Login (Tarot)",
+  "version": "0.4.0",
+  
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  
+  "authors": [
+    {
+      "name": "Mestre Digital",
+      "url": "http://youtube.com/@mestredigital",
+      "flags": {}
+    }
+  ],
+
+  "description": "Provides a customizable welcome page with character art that lets players log in by clicking their character portrait.",
+
+  "esmodules": [
+    "scripts/custom-login.js"
+  ],
+
+  "styles": [
+    "styles/custom-login.css"
+  ],
+
+  "persistentStorage": true,
+
+  "url": "https://github.com/brunocalado/custom-login"
+}

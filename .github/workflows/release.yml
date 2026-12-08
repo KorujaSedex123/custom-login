@@ -1,0 +1,81 @@
+name: Release Foundry Module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without v prefix (defaults to module.json version)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version & build package
+        id: pkg
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          INPUT_VER="${{ github.event.inputs.version }}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${INPUT_VER}" ]]; then
+            VERSION="${INPUT_VER#v}"
+          else
+            VERSION="$(node -p "require('./module.json').version")"
+          fi
+          TAG="v${VERSION}"
+
+          rm -rf dist
+          mkdir -p dist/pkg
+
+          for item in module.json scripts styles templates assets docs patch-foundry README.md LICENSE CHANGELOG.md; do
+            if [[ -e "${item}" ]]; then
+              cp -r "${item}" dist/pkg/
+            fi
+          done
+
+          rm -rf dist/pkg/storage
+
+          VERSION="${VERSION}" TAG="${TAG}" GITHUB_REPOSITORY="${{ github.repository }}" node -e '
+            const fs = require("fs");
+            const path = "dist/pkg/module.json";
+            const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
+            const repo = process.env.GITHUB_REPOSITORY;
+            pkg.version = process.env.VERSION;
+            pkg.url = `https://github.com/${repo}`;
+            pkg.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            pkg.download = `https://github.com/${repo}/releases/download/${process.env.TAG}/module.zip`;
+            fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n", "utf8");
+          '
+
+          cp dist/pkg/module.json dist/module.json
+          (cd dist/pkg && zip -r ../module.zip .)
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/module.json dist/module.zip --clobber
+          else
+            gh release create "$TAG" dist/module.json dist/module.zip \
+              --title "Custom Login (Tarot) $TAG" \
+              --generate-notes
+          fi

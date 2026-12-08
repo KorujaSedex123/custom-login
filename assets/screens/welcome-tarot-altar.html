@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #06040c;
+      color: #f3ead3;
+      font-family: 'Cinzel', Georgia, serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =====================================================
+       MYSTIC SANCTUARY BACKDROP (hidden on custom bg)
+    ===================================================== */
+    .ta-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 58% 52% at 50% 44%, rgba(76, 36, 128, 0.28) 0%, rgba(32, 14, 58, 0.16) 46%, transparent 74%),
+        radial-gradient(ellipse 90% 80% at 50% 100%, rgba(28, 14, 48, 0.42) 0%, transparent 65%),
+        radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 1, 5, 0.86) 100%),
+        #06040c;
+    }
+
+    .ta-astrolabe-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 10vh;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ta-astrolabe {
+      width: min(82vh, 82vw, 760px);
+      height: min(82vh, 82vw, 760px);
+      opacity: 0.16;
+      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.18));
+    }
+
+    .ta-ring-cw {
+      transform-origin: 300px 300px;
+      animation: taSpinCW 110s linear infinite;
+    }
+
+    .ta-ring-ccw {
+      transform-origin: 300px 300px;
+      animation: taSpinCCW 160s linear infinite;
+    }
+
+    @keyframes taSpinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes taSpinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+
+    .ta-motes {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ta-mote {
+      position: absolute;
+      bottom: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 158, 0.95) 0%, rgba(212, 175, 55, 0.55) 55%, transparent 100%);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.45);
+      opacity: 0;
+      animation: taMoteRise var(--dur, 14s) linear var(--del, 0s) infinite;
+    }
+
+    @keyframes taMoteRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.7);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--alpha, 0.5);
+      }
+      82% {
+        opacity: var(--alpha, 0.5);
+      }
+      100% {
+        transform: translate3d(var(--drift, 18px), -104vh, 0) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    body.has-custom-bg .ta-backdrop,
+    body.has-custom-bg .ta-astrolabe-wrap,
+    body.has-custom-bg .ta-motes {
+      display: none !important;
+    }
+
+    /* =====================================================
+       MAIN ALTAR STAGE
+    ===================================================== */
+    .ta-altar {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(0.75rem, 2.2vh, 1.5rem) 1rem clamp(0.9rem, 2.4vh, 1.6rem);
+    }
+
+    body.layout-tarot-altar .ta-altar {
+      display: flex;
+    }
+
+    .ta-hero-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.75rem, 2vh, 1.35rem);
+      position: relative;
+    }
+
+    .ta-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.85rem, 3.6vw, 3.25rem);
+      max-width: 100%;
+    }
+
+    /* ─── Navigation Arrows ─── */
+    .ta-nav-arrow {
+      width: clamp(2.25rem, 3.8vw, 3rem);
+      height: clamp(2.25rem, 3.8vw, 3rem);
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(10, 7, 18, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(235, 206, 128, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .ta-nav-arrow svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ta-nav-arrow:hover,
+    .ta-nav-arrow:focus-visible {
+      outline: none;
+      color: #f6df98;
+      border-color: rgba(212, 175, 55, 0.65);
+      background: rgba(22, 15, 38, 0.7);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+      transform: scale(1.06);
+    }
+
+    .ta-nav-arrow:active {
+      transform: scale(0.96);
+    }
+
+    .ta-nav-arrow.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ─── Hero Card Perspective Wrapper (stationary) ─── */
+    .ta-hero-perspective {
+      position: relative;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Pulsing golden aura behind hero card */
+    .ta-hero-aura {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, rgba(164, 118, 32, 0.09) 44%, transparent 72%);
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 0;
+      animation: taAuraPulse 4.6s ease-in-out infinite;
+    }
+
+    @keyframes taAuraPulse {
+      0%, 100% {
+        opacity: 0.68;
+        transform: scale(0.97);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+    }
+
+    .ta-hero-tilt {
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .ta-hero-tilt.is-tilting {
+      transition: transform 0.09s ease-out;
+    }
+
+    /* Giant featured tarot card */
+    .ta-hero-card {
+      position: relative;
+      height: clamp(260px, 56vh, 520px);
+      width: auto;
+      aspect-ratio: var(--hero-ar, 0.6667);
+      border-radius: 0.55rem;
+      overflow: hidden;
+      cursor: pointer;
+      outline: none;
+      background: rgba(9, 6, 16, 0.78);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.22),
+        0 0 34px rgba(212, 175, 55, 0.16),
+        0 24px 56px rgba(0, 0, 0, 0.86),
+        0 8px 20px rgba(0, 0, 0, 0.62);
+      animation: taCardGlowPulse 4.6s ease-in-out infinite;
+      transition: aspect-ratio 0.28s ease, box-shadow 0.3s ease;
+    }
+
+    @keyframes taCardGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(212, 175, 55, 0.22),
+          0 0 30px rgba(212, 175, 55, 0.15),
+          0 24px 56px rgba(0, 0, 0, 0.86),
+          0 8px 20px rgba(0, 0, 0, 0.62);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(212, 175, 55, 0.34),
+          0 0 48px rgba(212, 175, 55, 0.28),
+          0 26px 62px rgba(0, 0, 0, 0.88),
+          0 10px 24px rgba(0, 0, 0, 0.68);
+      }
+    }
+
+    .ta-hero-card:hover,
+    .ta-hero-card:focus-visible {
+      box-shadow:
+        0 0 0 1px rgba(236, 198, 86, 0.52),
+        0 0 54px rgba(212, 175, 55, 0.34),
+        0 28px 66px rgba(0, 0, 0, 0.9),
+        0 10px 26px rgba(0, 0, 0, 0.7);
+    }
+
+    .ta-hero-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ta-hero-face.is-switching {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .ta-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .ta-hero-face .cl-card-placeholder {
+      background: radial-gradient(circle at 50% 40%, #24183a 0%, #100b1b 75%);
+      color: rgba(235, 206, 128, 0.78);
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      letter-spacing: 0.08em;
+    }
+
+    /* Subtle cursor-tracking gold specular & holographic foil shimmer */
+    .ta-hero-foil {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+      background-image:
+        radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 234, 165, 0.16) 0%,
+          rgba(212, 175, 55, 0.06) 34%,
+          transparent 64%
+        ),
+        linear-gradient(
+          var(--foil-angle, 125deg),
+          transparent 18%,
+          rgba(212, 175, 55, 0.07) 38%,
+          rgba(196, 152, 255, 0.05) 50%,
+          rgba(250, 226, 148, 0.08) 62%,
+          transparent 82%
+        );
+      background-size: 100% 100%, 220% 220%;
+      background-position: center, var(--fx, 50%) var(--fy, 50%);
+      mix-blend-mode: screen;
+    }
+
+    .ta-hero-perspective:hover .ta-hero-foil {
+      opacity: 0.9;
+    }
+
+    /* ─── Character Name & Enter Cue ─── */
+    .ta-hero-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.28rem;
+      min-height: 3.1rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ta-hero-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.15rem, 2.6vh, 1.75rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f4e6c2;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(212, 175, 55, 0.26);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .ta-hero-name.is-switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .ta-hero-name:empty {
+      display: none;
+    }
+
+    .ta-enter-cue {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.62rem, 1.15vh, 0.74rem);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 55, 0.62);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .ta-hero-stage.is-card-hovered .ta-enter-cue,
+    .ta-hero-stage:has(.ta-hero-card:focus-visible) .ta-enter-cue {
+      color: rgba(244, 215, 128, 0.9);
+    }
+
+    @media (max-width: 640px) {
+      .ta-hero-card {
+        height: min(clamp(220px, 52vh, 460px), calc((100vw - 7.25rem) / var(--hero-ar, 0.6667)));
+      }
+    }
+
+    /* =====================================================
+       BOTTOM MINIATURE DOCK / ARC
+    ===================================================== */
+    .ta-dock-wrap {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ta-dock {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(0.5rem, 1.25vw, 1rem);
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 1.75rem 1.35rem 1.15rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 175, 55, 0.28) transparent;
+    }
+
+    .ta-dock::-webkit-scrollbar {
+      height: 5px;
+    }
+    .ta-dock::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .ta-dock::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.26);
+      border-radius: 99px;
+    }
+
+    .ta-mini-card {
+      position: relative;
+      flex: 0 0 auto;
+      height: clamp(76px, 13vh, 120px);
+      width: auto;
+      aspect-ratio: var(--mini-ar, 0.6667);
+      border: none;
+      padding: 0;
+      border-radius: 0.35rem;
+      overflow: hidden;
+      cursor: pointer;
+      background: rgba(11, 8, 20, 0.82);
+      opacity: 0.64;
+      transform: translateY(var(--arc-y, 0px)) rotate(var(--arc-r, 0deg)) scale(1);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.16),
+        0 8px 18px rgba(0, 0, 0, 0.72);
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        box-shadow 0.28s ease;
+    }
+
+    .ta-mini-card:first-child {
+      margin-left: auto;
+    }
+    .ta-mini-card:last-child {
+      margin-right: auto;
+    }
+
+    .ta-mini-card:hover,
+    .ta-mini-card:focus-visible {
+      outline: none;
+      opacity: 0.92;
+      transform: translateY(calc(var(--arc-y, 0px) - 5px)) rotate(var(--arc-r, 0deg)) scale(1.04);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.48),
+        0 0 14px rgba(212, 175, 55, 0.22),
+        0 12px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .ta-mini-card.active {
+      opacity: 1;
+      z-index: 2;
+      transform: translateY(calc(var(--arc-y, 0px) - 10px)) rotate(0deg) scale(1.09);
+      box-shadow:
+        0 0 0 1.5px rgba(242, 206, 98, 0.88),
+        0 0 22px rgba(212, 175, 55, 0.42),
+        0 14px 28px rgba(0, 0, 0, 0.86);
+    }
+
+    .ta-mini-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .ta-mini-card .cl-card-placeholder {
+      font-size: clamp(0.6rem, 1vw, 0.78rem);
+      padding: 0.35rem;
+      background: radial-gradient(circle at 50% 40%, #221737 0%, #0e0918 80%);
+      color: rgba(235, 206, 128, 0.72);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ta-ring-cw,
+      .ta-ring-ccw,
+      .ta-mote,
+      .ta-hero-aura,
+      .ta-hero-card {
+        animation: none !important;
+      }
+      .ta-hero-tilt,
+      .ta-hero-face,
+      .ta-mini-card {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mystic obsidian-amethyst backdrop (hidden when custom bg is active) -->
+  <div class="ta-backdrop" aria-hidden="true"></div>
+
+  <div class="ta-astrolabe-wrap" aria-hidden="true">
+    <svg class="ta-astrolabe" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="taGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f6df98" stop-opacity="0.9" />
+          <stop offset="50%" stop-color="#d4af37" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#f6df98" stop-opacity="0.9" />
+        </linearGradient>
+      </defs>
+
+      <!-- Outer rotating astrolabe ring -->
+      <g class="ta-ring-cw" stroke="url(#taGoldGrad)" fill="none">
+        <circle cx="300" cy="300" r="286" stroke-width="1" stroke-dasharray="4 10" />
+        <circle cx="300" cy="300" r="268" stroke-width="1.2" />
+        <circle cx="300" cy="300" r="252" stroke-width="0.7" stroke-dasharray="1 14" />
+        <polygon points="300,32 532,434 68,434" stroke-width="0.85" stroke-opacity="0.65" />
+        <polygon points="300,568 68,166 532,166" stroke-width="0.85" stroke-opacity="0.65" />
+        <rect x="110" y="110" width="380" height="380" stroke-width="0.6" stroke-opacity="0.45" />
+        <rect x="110" y="110" width="380" height="380" transform="rotate(45 300 300)" stroke-width="0.6" stroke-opacity="0.45" />
+      </g>
+
+      <!-- Inner counter-rotating sacred geometry -->
+      <g class="ta-ring-ccw" stroke="url(#taGoldGrad)" fill="none">
+        <circle cx="300" cy="300" r="204" stroke-width="1" stroke-opacity="0.75" />
+        <circle cx="300" cy="300" r="188" stroke-width="0.7" stroke-dasharray="8 8" stroke-opacity="0.6" />
+        <circle cx="300" cy="300" r="126" stroke-width="0.8" stroke-opacity="0.5" />
+        <line x1="300" y1="96" x2="300" y2="504" stroke-width="0.6" stroke-opacity="0.4" />
+        <line x1="96" y1="300" x2="504" y2="300" stroke-width="0.6" stroke-opacity="0.4" />
+        <line x1="156" y1="156" x2="444" y2="444" stroke-width="0.6" stroke-opacity="0.35" />
+        <line x1="444" y1="156" x2="156" y2="444" stroke-width="0.6" stroke-opacity="0.35" />
+        <circle cx="300" cy="96"  r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
+        <circle cx="300" cy="504" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
+        <circle cx="96"  cy="300" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
+        <circle cx="504" cy="300" r="3.5" fill="#f3d97d" fill-opacity="0.7" stroke="none" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Rising golden dust motes (hidden when custom bg is active) -->
+  <div class="ta-motes" id="ta-motes" aria-hidden="true"></div>
+
+  <!-- Main Tarot Altar UI -->
+  <main class="ta-altar" id="ta-altar">
+    <section class="ta-hero-stage" id="ta-hero-stage" aria-label="Selected character card">
+      <div class="ta-hero-row">
+        <button type="button" class="ta-nav-arrow prev" id="ta-prev" aria-label="Previous character">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+
+        <div class="ta-hero-perspective" id="ta-hero-perspective">
+          <div class="ta-hero-aura" aria-hidden="true"></div>
+          <div class="ta-hero-tilt" id="ta-hero-tilt">
+            <div class="ta-hero-card" id="ta-hero-card" role="button" tabindex="0" aria-label="Enter as character">
+              <div class="ta-hero-face" id="ta-hero-face"></div>
+              <div class="ta-hero-foil" id="ta-hero-foil" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="ta-nav-arrow next" id="ta-next" aria-label="Next character">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+
+      <div class="ta-hero-meta">
+        <h1 class="ta-hero-name" id="ta-hero-name"></h1>
+        <p class="ta-enter-cue" id="ta-enter-cue">Click card to enter</p>
+      </div>
+    </section>
+
+    <nav class="ta-dock-wrap" aria-label="Character roster">
+      <div class="ta-dock" id="ta-dock"></div>
+    </nav>
+  </main>
+
+  <div id="cl-status">Loading&hellip;</div>
+
+  <script src="/modules/custom-login/assets/screens/shared.js"></script>
+  <script>
+    try { history.replaceState(null, '', 'index.html'); } catch (_) {}
+
+    const DEFAULT_AR = 2 / 3;
+
+    /**
+     * Clamps a natural image aspect ratio to the supported tarot range [0.50, 0.80].
+     * @param {number} naturalWidth
+     * @param {number} naturalHeight
+     * @returns {number}
+     */
+    function clampTarotAspectRatio(naturalWidth, naturalHeight) {
+      if (!naturalWidth || !naturalHeight) return DEFAULT_AR;
+      return Math.min(0.80, Math.max(0.50, naturalWidth / naturalHeight));
+    }
+
+    /**
+     * Resolves the visible display name for an entry respecting both global showNames
+     * and per-entry entry.showName ('none' | 'user' | 'actor' | default).
+     * @param {object} entry
+     * @param {boolean} showNames
+     * @returns {string}
+     */
+    function resolveEntryName(entry, showNames) {
+      if (!showNames) return '';
+      switch (entry.showName) {
+        case 'none':  return '';
+        case 'user':  return entry.userName || displayName(entry);
+        case 'actor': return entry.characterName || entry.userName || displayName(entry);
+        default:      return displayName(entry);
+      }
+    }
+
+    /**
+     * Plays a sound URL if enabled, safely catching autoplay rejections.
+     * @param {string} src
+     * @param {number} volume
+     */
+    function playSound(src, volume) {
+      if (!src) return;
+      try {
+        const audio = new Audio(toAbsolute(src));
+        audio.volume = volume;
+        audio.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    /**
+     * Populates rising golden dust motes in the default backdrop.
+     */
+    function buildDustMotes() {
+      const container = document.getElementById('ta-motes');
+      if (!container) return;
+      const count = 44;
+      for (let i = 0; i < count; i++) {
+        const mote = document.createElement('div');
+        mote.className = 'ta-mote';
+        const size = (1.5 + Math.random() * 3).toFixed(2);
+        const dur  = (10 + Math.random() * 14).toFixed(2);
+        const del  = (-(Math.random() * 24)).toFixed(2);
+        const drift = ((Math.random() - 0.5) * 64).toFixed(1);
+        const alpha = (0.22 + Math.random() * 0.45).toFixed(2);
+
+        mote.style.left   = (Math.random() * 100).toFixed(2) + '%';
+        mote.style.width  = size + 'px';
+        mote.style.height = size + 'px';
+        mote.style.setProperty('--dur', dur + 's');
+        mote.style.setProperty('--del', del + 's');
+        mote.style.setProperty('--drift', drift + 'px');
+        mote.style.setProperty('--alpha', alpha);
+        container.appendChild(mote);
+      }
+    }
+
+    /**
+     * Checks whether the shared password dialog is currently open.
+     * @returns {boolean}
+     */
+    function isPasswordDialogOpen() {
+      const dlg = document.getElementById('cl-pw-dialog');
+      return Boolean(dlg && !dlg.hasAttribute('hidden'));
+    }
+
+    /**
+     * Initializes the Tarot Altar layout: hero stage, 3D tilt, mini dock, audio, and keyboard nav.
+     * @param {object[]} entries
+     * @param {boolean} showNames
+     * @param {object} soundCfg
+     */
+    function buildTarotAltarLayout(entries, showNames, soundCfg) {
+      const heroStage       = document.getElementById('ta-hero-stage');
+      const heroPerspective = document.getElementById('ta-hero-perspective');
+      const heroTilt        = document.getElementById('ta-hero-tilt');
+      const heroCard        = document.getElementById('ta-hero-card');
+      const heroFace        = document.getElementById('ta-hero-face');
+      const heroFoil        = document.getElementById('ta-hero-foil');
+      const heroNameEl      = document.getElementById('ta-hero-name');
+      const prevBtn         = document.getElementById('ta-prev');
+      const nextBtn         = document.getElementById('ta-next');
+      const dock            = document.getElementById('ta-dock');
+
+      let activeIndex = -1;
+      let switchToken = 0;
+      let swapTimer   = null;
+      let isLoggingIn = false;
+      let lastPointerType = 'mouse';
+
+      const miniButtons = [];
+
+      if (entries.length <= 1) {
+        prevBtn.classList.add('is-hidden');
+        nextBtn.classList.add('is-hidden');
+      }
+
+      function playHoverFor(entry) {
+        if (soundCfg.hoverSoundEnabled === false) return;
+        const hoverSrc = entry.hoverSound || soundCfg.hoverSound || 'modules/custom-login/assets/sfx/hover.mp3';
+        playSound(hoverSrc, 0.6);
+      }
+
+      function loginEntry(entry) {
+        if (!entry || isLoggingIn) return;
+        const joinSrc = entry.joinSound || soundCfg.joinSound || 'modules/custom-login/assets/sfx/join.mp3';
+
+        const doLogin = async (pw) => {
+          if (isLoggingIn) return;
+          isLoggingIn = true;
+          try {
+            if (soundCfg.joinSoundEnabled !== false) {
+              const joinAudio = new Audio(toAbsolute(joinSrc));
+              joinAudio.volume = 0.8;
+              try { joinAudio.currentTime = 0; } catch (_) {}
+              joinAudio.play().catch(() => {});
+              await new Promise(resolve => {
+                joinAudio.addEventListener('ended', resolve, { once: true });
+                joinAudio.addEventListener('error', resolve, { once: true });
+                setTimeout(resolve, 1500);
+              });
+            }
+            await loginAs(entry.userId, pw);
+          } finally {
+            isLoggingIn = false;
+          }
+        };
+
+        if (entry.requirePassword) {
+          showPasswordDialog(doLogin);
+        } else {
+          doLogin('');
+        }
+      }
+
+      function renderPlaceholder(targetEl, labelText) {
+        const ph = document.createElement('div');
+        ph.className = 'cl-card-placeholder';
+        ph.textContent = labelText || '✦';
+        targetEl.appendChild(ph);
+      }
+
+      function selectCharacter(index, options) {
+        const opts = options || {};
+        const count = entries.length;
+        if (!count) return;
+        const normalized = ((index % count) + count) % count;
+        if (normalized === activeIndex) return;
+
+        activeIndex = normalized;
+        const entry = entries[activeIndex];
+        const visibleName = resolveEntryName(entry, showNames);
+        const accessibleName = visibleName || displayName(entry);
+
+        if (opts.playHover) {
+          playHoverFor(entry);
+        }
+
+        miniButtons.forEach((btn, i) => {
+          btn.classList.toggle('active', i === activeIndex);
+          btn.setAttribute('aria-pressed', i === activeIndex ? 'true' : 'false');
+        });
+
+        if (miniButtons[activeIndex]) {
+          miniButtons[activeIndex].scrollIntoView({
+            behavior: opts.instant ? 'auto' : 'smooth',
+            inline: 'center',
+            block: 'nearest'
+          });
+        }
+
+        heroCard.setAttribute('aria-label', 'Enter as ' + accessibleName);
+
+        const token = ++switchToken;
+        if (swapTimer) {
+          clearTimeout(swapTimer);
+          swapTimer = null;
+        }
+
+        const applyNewHeroContent = () => {
+          if (token !== switchToken) return;
+
+          heroNameEl.textContent = visibleName;
+          heroNameEl.classList.remove('is-switching');
+          heroFace.innerHTML = '';
+
+          if (entry.imageUrl) {
+            const img = document.createElement('img');
+            img.className = 'ta-hero-img';
+            img.alt = visibleName;
+            img.draggable = false;
+
+            let revealed = false;
+            const revealWithRatio = () => {
+              if (revealed || token !== switchToken) return;
+              revealed = true;
+              const ar = clampTarotAspectRatio(img.naturalWidth, img.naturalHeight);
+              heroCard.style.setProperty('--hero-ar', ar.toFixed(4));
+              requestAnimationFrame(() => {
+                if (token === switchToken) heroFace.classList.remove('is-switching');
+              });
+            };
+
+            img.addEventListener('load', revealWithRatio, { once: true });
+            img.addEventListener('error', () => {
+              if (token !== switchToken) return;
+              heroCard.style.setProperty('--hero-ar', DEFAULT_AR.toFixed(4));
+              heroFace.innerHTML = '';
+              renderPlaceholder(heroFace, visibleName);
+              requestAnimationFrame(() => {
+                if (token === switchToken) heroFace.classList.remove('is-switching');
+              });
+            }, { once: true });
+
+            img.src = toAbsolute(entry.imageUrl);
+            heroFace.appendChild(img);
+
+            if (img.complete && img.naturalWidth > 0) {
+              revealWithRatio();
+            }
+          } else {
+            heroCard.style.setProperty('--hero-ar', DEFAULT_AR.toFixed(4));
+            renderPlaceholder(heroFace, visibleName);
+            requestAnimationFrame(() => {
+              if (token === switchToken) heroFace.classList.remove('is-switching');
+            });
+          }
+        };
+
+        if (opts.instant) {
+          heroCard.style.setProperty('--hero-ar', DEFAULT_AR.toFixed(4));
+          applyNewHeroContent();
+          return;
+        }
+
+        heroFace.classList.add('is-switching');
+        heroNameEl.classList.add('is-switching');
+        swapTimer = setTimeout(applyNewHeroContent, 150);
+      }
+
+      // Build bottom miniature dock / gentle arc
+      const n = entries.length;
+      const arcDepth = n <= 11 ? 9 : 4;
+      const arcTilt  = n <= 11 ? 2.4 : 0;
+
+      entries.forEach((entry, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ta-mini-card';
+        const visibleName = resolveEntryName(entry, showNames);
+        btn.setAttribute('aria-label', visibleName || displayName(entry));
+        btn.setAttribute('aria-pressed', 'false');
+
+        if (n > 2) {
+          const half = (n - 1) / 2;
+          const t = (idx - half) / half; // [-1, 1]
+          btn.style.setProperty('--arc-y', Math.round(t * t * arcDepth) + 'px');
+          btn.style.setProperty('--arc-r', (t * arcTilt).toFixed(2) + 'deg');
+        }
+
+        if (entry.imageUrl) {
+          const img = document.createElement('img');
+          img.alt = visibleName;
+          img.draggable = false;
+
+          const updateMiniRatio = () => {
+            const ar = clampTarotAspectRatio(img.naturalWidth, img.naturalHeight);
+            btn.style.setProperty('--mini-ar', ar.toFixed(4));
+          };
+
+          img.addEventListener('load', updateMiniRatio, { once: true });
+          img.addEventListener('error', () => {
+            btn.style.setProperty('--mini-ar', DEFAULT_AR.toFixed(4));
+            btn.innerHTML = '';
+            renderPlaceholder(btn, visibleName);
+          }, { once: true });
+
+          img.src = toAbsolute(entry.imageUrl);
+          btn.appendChild(img);
+
+          if (img.complete && img.naturalWidth > 0) {
+            updateMiniRatio();
+          }
+        } else {
+          renderPlaceholder(btn, visibleName);
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          lastPointerType = e.pointerType || 'mouse';
+        });
+
+        btn.addEventListener('mouseenter', () => {
+          if (lastPointerType === 'touch') return;
+          if (idx !== activeIndex) {
+            selectCharacter(idx, { playHover: true });
+          }
+        });
+
+        btn.addEventListener('click', () => {
+          if (idx === activeIndex) {
+            loginEntry(entry);
+          } else {
+            selectCharacter(idx, { playHover: true });
+          }
+          lastPointerType = 'mouse';
+        });
+
+        miniButtons.push(btn);
+        dock.appendChild(btn);
+      });
+
+      // 3D pointer-tracking tilt & gold foil shimmer on stationary perspective wrapper
+      heroPerspective.addEventListener('pointerenter', () => {
+        heroTilt.classList.add('is-tilting');
+        heroStage.classList.add('is-card-hovered');
+      });
+
+      heroPerspective.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = heroPerspective.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+
+        const rotX = (-ny * 9).toFixed(2);
+        const rotY = (nx * 11).toFixed(2);
+        heroTilt.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+
+        const mx = ((nx + 1) * 50).toFixed(1) + '%';
+        const my = ((ny + 1) * 50).toFixed(1) + '%';
+        const fx = (50 + nx * 28).toFixed(1) + '%';
+        const fy = (50 + ny * 28).toFixed(1) + '%';
+        const angle = (125 + nx * 18).toFixed(1) + 'deg';
+
+        heroFoil.style.setProperty('--mx', mx);
+        heroFoil.style.setProperty('--my', my);
+        heroFoil.style.setProperty('--fx', fx);
+        heroFoil.style.setProperty('--fy', fy);
+        heroFoil.style.setProperty('--foil-angle', angle);
+      });
+
+      heroPerspective.addEventListener('pointerleave', () => {
+        heroTilt.classList.remove('is-tilting');
+        heroStage.classList.remove('is-card-hovered');
+        heroTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+
+      // Hero card click logs in as active character
+      heroCard.addEventListener('click', () => {
+        if (activeIndex >= 0) {
+          loginEntry(entries[activeIndex]);
+        }
+      });
+
+      // Left / right arrows cycle active character
+      prevBtn.addEventListener('click', () => {
+        selectCharacter(activeIndex - 1, { playHover: true });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        selectCharacter(activeIndex + 1, { playHover: true });
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (isPasswordDialogOpen()) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectCharacter(activeIndex - 1, { playHover: true });
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectCharacter(activeIndex + 1, { playHover: true });
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target && e.target.closest && e.target.closest('.ta-nav-arrow, .ta-mini-card')) {
+            return;
+          }
+          e.preventDefault();
+          if (activeIndex >= 0) {
+            loginEntry(entries[activeIndex]);
+          }
+        }
+      });
+
+      selectCharacter(0, { instant: true });
+    }
+
+    async function init() {
+      injectSharedStyles();
+      const statusEl = document.getElementById('cl-status');
+      const jsonPath = await resolveJsonPath();
+      if (!jsonPath) { await showNoWorldPage(); return; }
+
+      const res = await fetch(jsonPath, { cache: 'no-cache' });
+      if (res.status === 404) { await showNoWorldPage(); return; }
+      if (!res.ok) {
+        statusEl.textContent = 'Could not load player list (' + res.status + ').';
+        return;
+      }
+
+      const raw        = await res.json();
+      const entries    = Array.isArray(raw) ? raw : (raw.entries    ?? []);
+      const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
+      const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
+
+      if (appearance.backgroundUrl) {
+        document.body.classList.add('has-custom-bg');
+        applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
+      } else {
+        buildDustMotes();
+      }
+
+      const faviconLink = document.createElement('link');
+      faviconLink.rel  = 'shortcut icon';
+      faviconLink.href = toAbsolute(appearance.faviconUrl || 'modules/custom-login/assets/screens/favicon.ico');
+      document.head.appendChild(faviconLink);
+
+      document.title = appearance.screenTitle || 'Welcome';
+
+      const valid = entries.filter(e => e.userId);
+      if (!valid.length) {
+        statusEl.textContent = 'No players configured yet. Ask your GM to set up the welcome page.';
+        return;
+      }
+
+      const showNames = (appearance.showNames ?? 'yes') !== 'no';
+      statusEl.remove();
+
+      document.body.classList.add('layout-tarot-altar');
+      buildTarotAltarLayout(valid, showNames, soundCfg);
+    }
+
+    init();
+  </script>
+</body>
+</html>

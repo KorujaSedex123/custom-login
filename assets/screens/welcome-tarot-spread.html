@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07040e;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #ede6d6;
+    }
+
+    /* --- DEFAULT MYSTIC VELVET / OBSIDIAN TABLE BACKDROP --- */
+    .cl-tarot-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 46%, rgba(48, 25, 78, 0.36) 0%, rgba(19, 10, 34, 0.42) 44%, transparent 78%),
+        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.055) 0%, transparent 56%),
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(2, 1, 5, 0.86) 100%),
+        #07040e;
+    }
+
+    /* Hide default mystic backdrop, celestial geometry & dust motes when custom BG is active */
+    body.has-custom-bg .cl-tarot-bg {
+      display: none !important;
+    }
+
+    /* Faint gold celestial SVG geometry */
+    .cl-celestial-geo {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: min(115vmax, 1280px);
+      height: min(115vmax, 1280px);
+      transform: translate(-50%, -50%);
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .cl-celestial-ring-slow {
+      transform-origin: 500px 500px;
+      animation: tarotAstroSpin 220s linear infinite;
+    }
+
+    @keyframes tarotAstroSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Floating golden dust motes */
+    .cl-dust-mote {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3c4 0%, #d4af37 55%, transparent 100%);
+      box-shadow: 0 0 8px 1px rgba(212, 175, 55, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      animation: floatMote var(--dur, 12s) ease-in-out infinite;
+    }
+
+    @keyframes floatMote {
+      0% {
+        transform: translate3d(0, 8vh, 0) scale(0.4);
+        opacity: 0;
+      }
+      20% {
+        opacity: var(--max-op, 0.45);
+      }
+      50% {
+        transform: translate3d(var(--drift, 14px), -28vh, 0) scale(1);
+        opacity: var(--max-op, 0.45);
+      }
+      85% {
+        opacity: calc(var(--max-op, 0.45) * 0.65);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 14px) * -0.6), -65vh, 0) scale(0.25);
+        opacity: 0;
+      }
+    }
+
+    /* --- SPREAD STAGE --- */
+    .cl-tarot-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 320ms ease;
+    }
+
+    body.layout-tarot-spread .cl-tarot-stage {
+      opacity: 1;
+    }
+
+    /* Stationary perspective wrapper: handles all pointer & keyboard events without moving */
+    .cl-tarot-slot {
+      position: absolute;
+      perspective: 1100px;
+      cursor: pointer;
+      outline: none;
+      z-index: 1;
+      transition: opacity 280ms ease, filter 280ms ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Gently dim non-active cards when any card is hovered or focused */
+    .cl-tarot-stage.has-active .cl-tarot-slot:not(.is-active) {
+      opacity: 0.6;
+      filter: brightness(0.75) saturate(0.85);
+    }
+
+    .cl-tarot-slot.is-active {
+      z-index: 40;
+    }
+
+    /* Inner 3D transforming card */
+    .cl-tarot-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 0.6667;
+      border-radius: 0.55rem;
+      overflow: hidden;
+      background: #0d0916;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      pointer-events: none;
+      will-change: transform, box-shadow;
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.82),
+        0 4px 12px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(212, 175, 55, 0.22);
+      transition:
+        transform 320ms cubic-bezier(0.2, 0.82, 0.22, 1),
+        box-shadow 300ms ease;
+    }
+
+    /* While cursor moves inside an active card, make 3D tilt responsive */
+    .cl-tarot-slot.is-tilting .cl-tarot-card {
+      transition:
+        transform 85ms linear,
+        box-shadow 300ms ease;
+    }
+
+    .cl-tarot-slot.is-active .cl-tarot-card,
+    .cl-tarot-slot:focus-visible .cl-tarot-card,
+    .cl-tarot-slot:active .cl-tarot-card {
+      box-shadow:
+        0 26px 52px rgba(0, 0, 0, 0.92),
+        0 8px 20px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(235, 200, 96, 0.65),
+        0 0 26px rgba(212, 175, 55, 0.38),
+        0 0 56px rgba(212, 175, 55, 0.16);
+    }
+
+    .cl-tarot-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .cl-tarot-card .cl-card-placeholder {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.09) 0%, transparent 65%),
+        linear-gradient(170deg, #161024 0%, #0b0714 100%);
+      color: rgba(238, 218, 168, 0.78);
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.75rem, 1.3vw, 1.05rem);
+      letter-spacing: 0.06em;
+      padding: 1rem;
+      pointer-events: none;
+    }
+
+    /* Subtle cursor-tracking gold specular + iridescent holographic foil overlay */
+    .cl-tarot-foil {
+      position: absolute;
+      inset: 0;
+      border-radius: 0.55rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 280ms ease;
+      mix-blend-mode: screen;
+      background-image:
+        radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 236, 176, 0.24) 0%,
+          rgba(212, 175, 55, 0.10) 30%,
+          transparent 62%
+        ),
+        linear-gradient(
+          var(--foil-deg, 118deg),
+          transparent 18%,
+          rgba(212, 175, 55, 0.11) 36%,
+          rgba(160, 224, 255, 0.10) 47%,
+          rgba(218, 168, 255, 0.10) 56%,
+          rgba(255, 224, 142, 0.10) 65%,
+          transparent 82%
+        );
+      background-size: 100% 100%, 220% 220%;
+      background-position: center center, var(--fx, 50%) var(--fy, 50%);
+    }
+
+    .cl-tarot-slot.is-active .cl-tarot-foil {
+      opacity: 0.85;
+    }
+
+    /* Global bottom Cinzel golden name label */
+    .cl-global-name-label {
+      position: fixed;
+      bottom: clamp(18px, 3.8vh, 42px);
+      left: 50%;
+      transform: translate(-50%, 6px);
+      z-index: 60;
+      max-width: 90vw;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.35rem, 2.8vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      color: #f4df9d;
+      text-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.95),
+        0 0 22px rgba(212, 175, 55, 0.52);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .cl-global-name-label.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cl-celestial-ring-slow,
+      .cl-dust-mote {
+        animation: none !important;
+      }
+      .cl-tarot-card,
+      .cl-tarot-slot,
+      .cl-tarot-foil,
+      .cl-global-name-label {
+        transition-duration: 120ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cl-tarot-bg" id="cl-tarot-bg" aria-hidden="true">
+    <svg class="cl-celestial-geo" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#d4af37">
+        <circle cx="500" cy="500" r="460" stroke-width="0.9" stroke-opacity="0.24" stroke-dasharray="3 9" />
+        <circle cx="500" cy="500" r="420" stroke-width="0.8" stroke-opacity="0.16" />
+        <circle cx="500" cy="500" r="320" stroke-width="0.9" stroke-opacity="0.2" stroke-dasharray="1 7" />
+        <circle cx="500" cy="500" r="215" stroke-width="0.8" stroke-opacity="0.18" />
+        <circle cx="500" cy="500" r="95"  stroke-width="0.8" stroke-opacity="0.16" />
+
+        <!-- Cardinal & diagonal celestial rays -->
+        <line x1="500" y1="30"  x2="500" y2="970" stroke-width="0.7" stroke-opacity="0.14" />
+        <line x1="30"  y1="500" x2="970" y2="500" stroke-width="0.7" stroke-opacity="0.14" />
+        <line x1="168" y1="168" x2="832" y2="832" stroke-width="0.6" stroke-opacity="0.1" />
+        <line x1="832" y1="168" x2="168" y2="832" stroke-width="0.6" stroke-opacity="0.1" />
+
+        <!-- Rotating geometric star / astrolabe frame -->
+        <g class="cl-celestial-ring-slow">
+          <polygon points="500,80 864,710 136,710" stroke-width="0.75" stroke-opacity="0.15" />
+          <polygon points="500,920 136,290 864,290" stroke-width="0.75" stroke-opacity="0.15" />
+          <rect x="274" y="274" width="452" height="452" stroke-width="0.7" stroke-opacity="0.11" />
+          <rect x="274" y="274" width="452" height="452" transform="rotate(45 500 500)" stroke-width="0.7" stroke-opacity="0.11" />
+          <circle cx="500" cy="80"  r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
+          <circle cx="500" cy="920" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
+          <circle cx="80"  cy="500" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
+          <circle cx="920" cy="500" r="5" fill="#d4af37" fill-opacity="0.28" stroke="none" />
+        </g>
+
+        <!-- Crescent accents -->
+        <path d="M484 148 A22 22 0 1 0 516 148 A17 17 0 1 1 484 148 Z" fill="#d4af37" fill-opacity="0.14" stroke="none" />
+        <path d="M484 852 A22 22 0 1 1 516 852 A17 17 0 1 0 484 852 Z" fill="#d4af37" fill-opacity="0.14" stroke="none" />
+      </g>
+    </svg>
+  </div>
+
+  <main class="cl-tarot-stage" id="cl-tarot-stage" aria-label="Player selection"></main>
+  <div id="cl-global-name-label" class="cl-global-name-label" aria-live="polite"></div>
+  <div id="cl-status">Loading&hellip;</div>
+
+  <script src="/modules/custom-login/assets/screens/shared.js"></script>
+  <script>
+    try {
+      history.replaceState(null, '', 'index.html');
+    } catch (e) {
+      console.warn('custom-login | replaceState blocked:', e);
+    }
+
+    const DEFAULT_CARD_AR = 2 / 3;
+    const MIN_CARD_AR = 0.50;
+    const MAX_CARD_AR = 0.80;
+
+    /**
+     * Generates floating golden dust motes in the default mystic backdrop.
+     */
+    function createDustMotes() {
+      const bg = document.getElementById('cl-tarot-bg');
+      if (!bg) return;
+
+      for (let i = 0; i < 32; i++) {
+        const mote = document.createElement('div');
+        mote.className = 'cl-dust-mote';
+
+        const size = (Math.random() * 2.4 + 1.2).toFixed(2);
+        const left = (Math.random() * 100).toFixed(2);
+        const bottom = (Math.random() * 55 - 10).toFixed(2);
+        const dur = (Math.random() * 9 + 9).toFixed(2);
+        const delay = (Math.random() * -16).toFixed(2);
+        const maxOp = (Math.random() * 0.42 + 0.16).toFixed(2);
+        const drift = (Math.random() * 36 - 18).toFixed(1);
+
+        mote.style.width = `${size}px`;
+        mote.style.height = `${size}px`;
+        mote.style.left = `${left}vw`;
+        mote.style.bottom = `${bottom}vh`;
+        mote.style.setProperty('--dur', `${dur}s`);
+        mote.style.setProperty('--max-op', maxOp);
+        mote.style.setProperty('--drift', `${drift}px`);
+        mote.style.animationDelay = `${delay}s`;
+
+        bg.appendChild(mote);
+      }
+    }
+
+    /**
+     * Resolves the label text to show for an entry, respecting global showNames and per-entry showName.
+     * @param {object} entry
+     * @param {boolean} globalShowNames
+     * @returns {string}
+     */
+    function resolveEntryLabel(entry, globalShowNames) {
+      if (!globalShowNames) return '';
+      const mode = entry.showName;
+      if (mode === 'none') return '';
+      if (mode === 'user') return entry.userName || displayName(entry) || '';
+      if (mode === 'actor') return entry.characterName || entry.userName || displayName(entry) || '';
+      return displayName(entry) || '';
+    }
+
+    /**
+     * Computes clamped card aspect ratio from natural image dimensions.
+     * @param {HTMLImageElement} img
+     * @returns {number}
+     */
+    function computeCardAspectRatio(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return DEFAULT_CARD_AR;
+      return Math.min(MAX_CARD_AR, Math.max(MIN_CARD_AR, img.naturalWidth / img.naturalHeight));
+    }
+
+    /**
+     * Splits cards into 1 row (1-7 cards) or 2 balanced arched rows (8+ cards).
+     * @param {Array} items
+     * @returns {Array<Array>}
+     */
+    function splitIntoSpreadRows(items) {
+      if (items.length <= 7) return [items];
+      const topCount = Math.ceil(items.length / 2);
+      return [items.slice(0, topCount), items.slice(topCount)];
+    }
+
+    /**
+     * Measures a single arched row for a given card height H.
+     * @param {Array} rowItems
+     * @param {number} H
+     * @param {number} rowCount
+     */
+    function measureRow(rowItems, H, rowCount) {
+      const m = rowItems.length;
+      const maxAngleDeg = m <= 1 ? 0 : Math.min(12, 3 + (m - 1) * 1.5);
+      const gap = Math.max(6, H * (rowCount === 1 ? 0.08 : 0.065));
+      const arcDrop = m <= 1 ? 0 : H * (rowCount === 1 ? 0.085 : 0.055);
+
+      const placements = [];
+      let cursorX = 0;
+      let rowSpanH = 0;
+
+      for (let k = 0; k < m; k++) {
+        const item = rowItems[k];
+        const t = m <= 1 ? 0 : (k / (m - 1)) * 2 - 1;
+        const angleDeg = t * maxAngleDeg;
+        const rad = Math.abs(angleDeg) * Math.PI / 180;
+
+        const w = H * item.ar;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+
+        const bboxW = w * cos + H * sin;
+        const bboxH = H * cos + w * sin;
+        const halfSpanX = bboxW / 2;
+        const dip = arcDrop * (t * t);
+
+        const centerX = k === 0 ? halfSpanX : cursorX + gap + halfSpanX;
+        cursorX = centerX + halfSpanX;
+
+        const yFromRowTop = dip + bboxH / 2;
+        rowSpanH = Math.max(rowSpanH, dip + bboxH);
+
+        placements.push({
+          item,
+          w,
+          h: H,
+          angleDeg,
+          centerX,
+          yFromRowTop
+        });
+      }
+
+      const totalWidth = cursorX;
+      for (const p of placements) {
+        p.centerX -= totalWidth / 2;
+      }
+
+      return { width: totalWidth, height: rowSpanH, placements };
+    }
+
+    /**
+     * Computes card height and positions so all rows fit cleanly inside 100vw x 100vh
+     * with zero overlap and room at the bottom for the global Cinzel name label.
+     * @param {Array} cardStates
+     */
+    function layoutSpread(cardStates) {
+      if (!cardStates.length) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rows = splitIntoSpreadRows(cardStates);
+      const rowCount = rows.length;
+
+      const sidePad = Math.max(18, vw * 0.04);
+      const topPad = Math.max(20, vh * 0.045);
+      const bottomPad = Math.max(82, vh * 0.13);
+      const hoverHeadroom = rowCount === 1 ? 26 : 18;
+
+      const availW = Math.max(160, vw - sidePad * 2);
+      const availH = Math.max(140, vh - topPad - bottomPad - hoverHeadroom);
+
+      const maxCardH = rowCount === 1
+        ? Math.min(480, availH * 0.86)
+        : Math.min(340, availH * 0.46);
+      const minCardH = 48;
+
+      function fits(H) {
+        const measured = rows.map(r => measureRow(r, H, rowCount));
+        const maxW = Math.max(...measured.map(m => m.width));
+        const rowGap = rowCount === 2 ? Math.max(14, H * 0.10) : 0;
+        const totalH = measured.reduce((sum, m) => sum + m.height, 0) + rowGap;
+        return maxW <= availW && totalH <= availH;
+      }
+
+      let lo = minCardH;
+      let hi = Math.max(minCardH, maxCardH);
+      for (let iter = 0; iter < 24; iter++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+
+      const finalH = Math.max(minCardH, Math.floor(lo));
+      const measuredRows = rows.map(r => measureRow(r, finalH, rowCount));
+      const rowGap = rowCount === 2 ? Math.max(14, finalH * 0.10) : 0;
+      const totalSpreadH = measuredRows.reduce((sum, m) => sum + m.height, 0) + rowGap;
+
+      const stageCenterX = vw / 2;
+      const startY = topPad + hoverHeadroom * 0.65 + Math.max(0, (availH - totalSpreadH) / 2);
+
+      let currentRowTop = startY;
+      for (const row of measuredRows) {
+        for (const p of row.placements) {
+          const state = p.item;
+          state.baseAngle = p.angleDeg;
+          state.slot.style.width = `${p.w.toFixed(2)}px`;
+          state.slot.style.height = `${p.h.toFixed(2)}px`;
+          state.slot.style.left = `${(stageCenterX + p.centerX - p.w / 2).toFixed(2)}px`;
+          state.slot.style.top = `${(currentRowTop + p.yFromRowTop - p.h / 2).toFixed(2)}px`;
+          state.applyTransform();
+        }
+        currentRowTop += row.height + rowGap;
+      }
+    }
+
+    /**
+     * Builds all tarot cards, wires pointer/keyboard interactions and audio, and renders the spread.
+     * @param {object[]} entries
+     * @param {boolean} globalShowNames
+     * @param {object} soundCfg
+     */
+    function buildTarotSpread(entries, globalShowNames, soundCfg) {
+      const stage = document.getElementById('cl-tarot-stage');
+      const globalLabel = document.getElementById('cl-global-name-label');
+      const cardStates = [];
+
+      let hoveredIdx = null;
+      let focusedIdx = null;
+      let isJoining = false;
+      let layoutRaf = 0;
+
+      function scheduleLayout() {
+        if (layoutRaf) return;
+        layoutRaf = requestAnimationFrame(() => {
+          layoutRaf = 0;
+          layoutSpread(cardStates);
+        });
+      }
+
+      function syncActiveUI() {
+        const activeIdx = hoveredIdx !== null ? hoveredIdx : focusedIdx;
+        stage.classList.toggle('has-active', activeIdx !== null);
+
+        for (let i = 0; i < cardStates.length; i++) {
+          const isActive = i === activeIdx;
+          cardStates[i].slot.classList.toggle('is-active', isActive);
+          if (!isActive) {
+            cardStates[i].slot.classList.remove('is-tilting');
+            cardStates[i].tiltX = 0;
+            cardStates[i].tiltY = 0;
+          }
+          cardStates[i].applyTransform();
+        }
+
+        if (globalLabel) {
+          const activeLabel = activeIdx !== null ? cardStates[activeIdx].labelText : '';
+          if (activeLabel) {
+            globalLabel.textContent = activeLabel;
+            globalLabel.classList.add('visible');
+          } else {
+            globalLabel.classList.remove('visible');
+          }
+        }
+      }
+
+      entries.forEach((entry, idx) => {
+        const hoverSrc = entry.hoverSound || soundCfg.hoverSound || 'modules/custom-login/assets/sfx/hover.mp3';
+        const joinSrc  = entry.joinSound  || soundCfg.joinSound  || 'modules/custom-login/assets/sfx/join.mp3';
+        const hoverAudio = (soundCfg.hoverSoundEnabled !== false)
+          ? new Audio(toAbsolute(hoverSrc))
+          : null;
+        const joinAudio = (soundCfg.joinSoundEnabled !== false)
+          ? new Audio(toAbsolute(joinSrc))
+          : null;
+        if (hoverAudio) hoverAudio.volume = 0.6;
+        if (joinAudio)  joinAudio.volume  = 0.8;
+
+        const labelText = resolveEntryLabel(entry, globalShowNames);
+        const accessibleName = labelText || displayName(entry) || 'Player';
+
+        const slot = document.createElement('div');
+        slot.className = 'cl-tarot-slot';
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('tabindex', '0');
+        slot.setAttribute('aria-label', accessibleName);
+
+        const card = document.createElement('div');
+        card.className = 'cl-tarot-card';
+        card.style.aspectRatio = String(DEFAULT_CARD_AR);
+
+        const foil = document.createElement('div');
+        foil.className = 'cl-tarot-foil';
+
+        const state = {
+          entry,
+          slot,
+          card,
+          foil,
+          labelText,
+          ar: DEFAULT_CARD_AR,
+          baseAngle: 0,
+          tiltX: 0,
+          tiltY: 0,
+          applyTransform() {
+            const active = slot.classList.contains('is-active');
+            if (active) {
+              card.style.transform =
+                `translateY(-14px) rotateZ(0deg) rotateX(${this.tiltX.toFixed(2)}deg) rotateY(${this.tiltY.toFixed(2)}deg) scale3d(1.07, 1.07, 1.07)`;
+            } else {
+              card.style.transform =
+                `translateY(0px) rotateZ(${this.baseAngle.toFixed(2)}deg) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            }
+          }
+        };
+
+        if (entry.imageUrl) {
+          const img = document.createElement('img');
+          img.src = toAbsolute(entry.imageUrl);
+          img.alt = accessibleName;
+          img.draggable = false;
+
+          const applyNaturalRatio = () => {
+            if (!img.naturalWidth || !img.naturalHeight) return;
+            const ar = computeCardAspectRatio(img);
+            state.ar = ar;
+            card.style.aspectRatio = String(ar);
+            scheduleLayout();
+          };
+
+          img.addEventListener('load', applyNaturalRatio);
+          if (img.complete && img.naturalWidth > 0) {
+            applyNaturalRatio();
+          }
+
+          card.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'cl-card-placeholder';
+          ph.textContent = labelText || displayName(entry) || '';
+          card.appendChild(ph);
+        }
+
+        card.appendChild(foil);
+        slot.appendChild(card);
+        stage.appendChild(slot);
+        cardStates.push(state);
+
+        function triggerHoverSound() {
+          if (hoverAudio) {
+            hoverAudio.currentTime = 0;
+            hoverAudio.play().catch(() => {});
+          }
+        }
+
+        function triggerLogin() {
+          if (isJoining) return;
+          const doLogin = async (pw) => {
+            if (isJoining) return;
+            isJoining = true;
+            try {
+              if (joinAudio) {
+                joinAudio.currentTime = 0;
+                await new Promise(resolve => {
+                  let settled = false;
+                  const done = () => {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                  };
+                  joinAudio.addEventListener('ended', done, { once: true });
+                  joinAudio.addEventListener('error', done, { once: true });
+                  joinAudio.play().catch(done);
+                  setTimeout(done, 1500);
+                });
+              }
+              await loginAs(entry.userId, pw);
+            } finally {
+              isJoining = false;
+            }
+          };
+
+          if (entry.requirePassword) {
+            showPasswordDialog(doLogin);
+          } else {
+            doLogin('');
+          }
+        }
+
+        slot.addEventListener('mouseenter', () => {
+          hoveredIdx = idx;
+          syncActiveUI();
+          triggerHoverSound();
+        });
+
+        slot.addEventListener('mousemove', (e) => {
+          const rect = slot.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+
+          slot.classList.add('is-tilting');
+          state.tiltX = -ny * 12;
+          state.tiltY = nx * 12;
+          state.applyTransform();
+
+          const px = ((nx + 1) * 50).toFixed(1);
+          const py = ((ny + 1) * 50).toFixed(1);
+          const fx = (50 + nx * 35).toFixed(1);
+          const fy = (50 + ny * 35).toFixed(1);
+          const deg = (118 + nx * 18 - ny * 12).toFixed(1);
+
+          foil.style.setProperty('--mx', `${px}%`);
+          foil.style.setProperty('--my', `${py}%`);
+          foil.style.setProperty('--fx', `${fx}%`);
+          foil.style.setProperty('--fy', `${fy}%`);
+          foil.style.setProperty('--foil-deg', `${deg}deg`);
+        });
+
+        slot.addEventListener('mouseleave', () => {
+          if (hoveredIdx === idx) hoveredIdx = null;
+          slot.classList.remove('is-tilting');
+          syncActiveUI();
+        });
+
+        slot.addEventListener('focus', () => {
+          focusedIdx = idx;
+          syncActiveUI();
+          if (slot.matches(':focus-visible') && hoveredIdx !== idx) {
+            triggerHoverSound();
+          }
+        });
+
+        slot.addEventListener('blur', () => {
+          if (focusedIdx === idx) focusedIdx = null;
+          syncActiveUI();
+        });
+
+        slot.addEventListener('click', () => {
+          triggerLogin();
+        });
+
+        slot.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerLogin();
+          }
+        });
+      });
+
+      layoutSpread(cardStates);
+      window.addEventListener('resize', scheduleLayout);
+    }
+
+    async function init() {
+      injectSharedStyles();
+      const statusEl = document.getElementById('cl-status');
+      const jsonPath = await resolveJsonPath();
+      if (!jsonPath) { await showNoWorldPage(); return; }
+
+      const res = await fetch(jsonPath, { cache: 'no-cache' });
+      if (res.status === 404) { await showNoWorldPage(); return; }
+      if (!res.ok) { statusEl.textContent = 'Could not load player list (' + res.status + ').'; return; }
+
+      const raw        = await res.json();
+      const entries    = Array.isArray(raw) ? raw : (raw.entries    ?? []);
+      const appearance = Array.isArray(raw) ? {}  : (raw.appearance ?? {});
+      const soundCfg   = Array.isArray(raw) ? {}  : (raw.sounds     ?? {});
+
+      if (appearance.backgroundUrl) {
+        document.body.classList.add('has-custom-bg');
+        applyBackground(appearance.backgroundUrl, { videoAudio: appearance.videoAudio });
+      } else {
+        createDustMotes();
+      }
+
+      const faviconLink = document.createElement('link');
+      faviconLink.rel = 'shortcut icon';
+      faviconLink.href = toAbsolute(appearance.faviconUrl || 'modules/custom-login/assets/screens/favicon.ico');
+      document.head.appendChild(faviconLink);
+
+      document.title = appearance.screenTitle || 'Welcome';
+
+      const valid = entries.filter(e => e.userId);
+      if (!valid.length) {
+        statusEl.textContent = 'No players configured yet. Ask your GM to set up the welcome page.';
+        return;
+      }
+
+      const globalShowNames = (appearance.showNames ?? 'yes') !== 'no';
+      statusEl.remove();
+
+      document.body.classList.add('layout-tarot-spread');
+      buildTarotSpread(valid, globalShowNames, soundCfg);
+    }
+
+    init();
+  </script>
+</body>
+</html>
